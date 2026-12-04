@@ -47,15 +47,6 @@
             if (fallback) fallback.classList.remove('hidden');
         }
 
-        function attivaFallbackPanarielloFronte() {
-            if (fronteUsaFallback) return;
-            fronteUsaFallback = true;
-            const img = document.getElementById('panariello-fronte-img');
-            const fallback = document.getElementById('panariello-fronte-fallback');
-            if (img) img.classList.add('hidden');
-            if (fallback) fallback.classList.remove('hidden');
-        }
-
         tailwind.config = {
             theme: {
                 extend: {
@@ -254,21 +245,59 @@
                             Scuoti lo smartphone per far uscire i bussolotti!
                         </p>
                         <p id="invito-sottotitolo" class="text-[11px] text-stone-600 leading-tight mt-0.5">
-                            Agita il telefono oppure tocca il panariello
-                        </p>
-                    </div>
+        <!-- 1. INTESTAZIONE CON LOGO 'logo medi.svg' PIÙ PICCOLO E SOTTOTITOLO STACCATO -->
+        <header class="text-center w-full flex flex-col items-center pt-1">
+            <!-- Logo istituzionale 'logo medi.svg' più piccolo -->
+            <div id="logo-medi-container" class="w-full max-w-[185px] sm:max-w-[215px] flex items-center justify-center">
+                <img
+                    id="logo-medi-img"
+                    src="logo medi.svg"
+                    alt="Istituto Tecnico Industriale Enrico Medi"
+                    class="w-full h-auto max-h-10 object-contain select-none"
+                    onerror="attivaFallbackLogoMedi()"
+                />
+                <!-- Fallback vettoriale fedele se 'logo medi.svg' non è ancora nella stessa cartella -->
+                <svg id="logo-medi-fallback" viewBox="0 0 460 112" class="hidden w-full h-auto max-h-10" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Istituto Tecnico Industriale Enrico Medi">
+                    <text x="2" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="25" letter-spacing="0.4" fill="#000000">ISTITUTO TECNICO INDUSTRIALE</text>
+                    <rect x="369" y="2" width="19" height="24" fill="#1aa896"/>
+                    <rect x="394" y="2" width="19" height="24" fill="#2183c8"/>
+                    <rect x="419" y="2" width="19" height="24" fill="#e42569"/>
+                    <rect x="444" y="2" width="16" height="24" fill="#eb6524"/>
+                    <text x="0" y="98" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="78" letter-spacing="-1.5" fill="#000000">ENRICO MEDI</text>
+                </svg>
+            </div>
+
+            <!-- Sottotitolo staccato dal logo, solo testo nero -->
+            <p class="mt-4 text-black text-base sm:text-lg font-extrabold tracking-wide">
+                La smorfia del Medi
+            </p>
+        </header>
+
+        <!-- 2. AREA INTERATTIVA CENTRALE: ICONA GRANDE SCUOTI + BUSSOLOTTO 'buss' + PANARIELLO -->
+        <section class="relative w-full flex flex-col items-center justify-center my-1" aria-label="Area estrazione tombola">
+
+            <!-- Invito grande con UNA sola icona smartphone (nessuna barra di mescolamento) -->
+            <div id="invito-box" class="w-full mb-2 flex flex-col items-center text-center transition-all duration-300">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rossoBuss text-white flex items-center justify-center shadow-lg mb-2.5">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
+                        <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.6"/>
+                    </svg>
                 </div>
+                <p id="invito-titolo" class="text-base sm:text-lg font-extrabold text-black leading-snug">
+                    Scuoti lo smartphone
+                </p>
+                <p id="invito-sottotitolo" class="text-xs text-stone-600 leading-tight mt-0.5">
+                    oppure tocca il panariello per estrarre
+                </p>
 
                 <!-- Pulsante dedicato per iOS / Safari (mostrato automaticamente dove richiesto) -->
-                <button id="btn-ios-permesso" type="button" class="hidden mt-2 w-full bg-gradient-to-r from-rossoBuss to-red-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                    </svg>
+                <button id="btn-ios-permesso" type="button" class="hidden mt-2.5 bg-rossoBuss text-white font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
                     <span>Attiva sensori e scuoti</span>
                 </button>
             </div>
 
-            <!-- Palcoscenico Panariello (Retro + Bussolotto 'buss' al centro + Fronte) -->
+            <!-- Palcoscenico Panariello (Retro + Bussolotto 'buss' al centro + Fronte originale) -->
             <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-end justify-center select-none">
 
                 <!-- Alone luminoso dietro al bussolotto estratto -->
@@ -316,53 +345,15 @@
                             </span>
                         </div>
 
-                        <!-- 3. LIVELLO FRONTALE ('panariello_fronte.jpg') NON MODIFICATO -->
+                        <!-- 3. LIVELLO FRONTALE ('panariello_fronte.jpg') ORIGINALE SENZA ALCUN DISEGNO SOSTITUTIVO -->
                         <img
                             id="panariello-fronte-img"
                             src="panariello_fronte.jpg"
                             alt="Panariello della tombola"
                             class="panariello-fronte-layer absolute bottom-0 z-30 w-44 sm:w-48 h-auto object-contain"
-                            onerror="attivaFallbackPanarielloFronte()"
                         />
-                        <!-- Fallback vettoriale se 'panariello_fronte.jpg' non è ancora nella cartella -->
-                        <svg id="panariello-fronte-fallback" viewBox="0 0 240 140" class="hidden panariello-fronte-layer absolute bottom-0 z-30 w-44 sm:w-48 h-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="viminiCorpo" x1="0" y1="0" x2="1" y2="0">
-                                    <stop offset="0%" stop-color="#c99652"/>
-                                    <stop offset="50%" stop-color="#eab972"/>
-                                    <stop offset="100%" stop-color="#b88442"/>
-                                </linearGradient>
-                                <linearGradient id="nastroRosa" x1="0" y1="0" x2="1" y2="0">
-                                    <stop offset="0%" stop-color="#b81852"/>
-                                    <stop offset="50%" stop-color="#e42569"/>
-                                    <stop offset="100%" stop-color="#9e1244"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M24 24 C28 78, 48 118, 76 126 L164 126 C192 118, 212 78, 216 24 Z" fill="url(#viminiCorpo)" stroke="#422108" stroke-width="2"/>
-                            <path d="M31 88 Q120 104 209 88 L204 122 Q120 134 36 122 Z" fill="url(#nastroRosa)"/>
-                        </svg>
 
                     </div>
-                </button>
-            </div>
-
-            <!-- Barra di energia dello scuotimento (0% -> 100%) + Pulsante fallback -->
-            <div id="controlli-scuotimento" class="w-full max-w-xs mt-2 flex flex-col items-center gap-2.5 transition-all duration-300">
-                <!-- Barra progresso -->
-                <div class="w-full">
-                    <div class="flex justify-between items-center text-[11px] font-bold text-stone-700 mb-1 px-0.5">
-                        <span id="label-energia">Pronto a mescolare</span>
-                        <span id="percentuale-energia">0%</span>
-                    </div>
-                    <div class="w-full h-3 rounded-full bg-stone-200 border border-pesca p-0.5 overflow-hidden shadow-inner">
-                        <div id="barra-energia" class="h-full w-0 rounded-full bg-gradient-to-r from-rossoBuss via-red-500 to-pesca transition-all duration-100 ease-out"></div>
-                    </div>
-                </div>
-
-                <!-- Pulsante secondario fallback per PC o tocco singolo -->
-                <button id="btn-mescola-tocco" type="button" class="w-full bg-rossoBuss hover:bg-red-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl border border-red-800/30 shadow flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
-                    <span>✨</span>
-                    <span>Mescola con un tocco</span>
                 </button>
             </div>
         </section>
@@ -408,10 +399,10 @@
         </div>
 
     </main>
-
-    <!-- FOOTER CON PROMEMORIA SFONDO TEMPORANEO -->
-    <footer class="relative z-10 text-center py-2 px-4 text-[11px] text-stone-500">
-        <p>Istituto Tecnico Industriale "Enrico Medi" • Open Day • <span class="text-stone-600 font-medium">Sfondo bianco temporaneo (da aggiornare con grafica finale)</span></p>
+    <!-- FOOTER CENTRATO CON CREDITI VD GRAFICA E COMUNICAZIONE -->
+    <footer class="relative z-10 text-center py-2.5 px-4 text-xs text-stone-800 leading-relaxed">
+        <p class="font-bold">Istituto Tecnico Industriale "Enrico Medi"</p>
+        <p class="text-stone-600 font-medium">A cura della VD Grafica e comunicazione</p>
     </footer>
 
     <!-- =========================================================================
@@ -573,16 +564,18 @@
         /**
          * =========================================================================
          * LOGICA RILEVAMENTO SCUOTIMENTO (DeviceMotionEvent + deviceorientation)
-         * OTTIMIZZATA PER ANDROID + PERMESSO iOS + FALLBACK TATTILE
+         * CON INERZIA RALLENTATA E BUSSOLOTTI CHE CONTINUANO A USCIRE PRIMA DELL'ESTRATTO
          * =========================================================================
          */
-        let statoApp = 'PRONTO'; // 'PRONTO' | 'MESCOLAMENTO' | 'ESTRATTO'
+        let statoApp = 'PRONTO'; // 'PRONTO' | 'MESCOLAMENTO' | 'SCIA_FINALE' | 'ESTRATTO'
         let energia = 0; // Da 0 a 100
         let lastNumber = null;
         let lastShakeTime = 0;
         let lastVibrateTime = 0;
         let decayInterval = null;
         let autoTapInterval = null;
+        let sciaInterval = null;
+        let estrazioneTimer = null;
         let sensoreRilevato = false;
 
         // Riferimenti DOM
@@ -597,12 +590,6 @@
 
         const panarielloBtn = document.getElementById('panariello-btn');
         const panarielloVisual = document.getElementById('panariello-visual');
-
-        const controlliScuotimento = document.getElementById('controlli-scuotimento');
-        const labelEnergia = document.getElementById('label-energia');
-        const percentualeEnergia = document.getElementById('percentuale-energia');
-        const barraEnergia = document.getElementById('barra-energia');
-        const btnMescolaTocco = document.getElementById('btn-mescola-tocco');
 
         const schedaRisultato = document.getElementById('scheda-risultato');
         const badgeNumero = document.getElementById('badge-numero');
@@ -690,7 +677,7 @@
                 aggiornaStatoSensoreUI('attivo', 'Sensore movimento: attivo (Accelerometro)');
             }
 
-            if (statoApp === 'ESTRATTO') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
 
             if (lastAcc.x !== null) {
                 const deltaX = Math.abs(ax - lastAcc.x);
@@ -700,9 +687,10 @@
 
                 if (intensita > SOGLIA_SCUOTIMENTO) {
                     const now = performance.now();
-                    if (now - lastShakeTime > 55) {
+                    if (now - lastShakeTime > 85) {
                         lastShakeTime = now;
-                        const boost = Math.min(34, Math.max(15, (intensita - SOGLIA_SCUOTIMENTO) * 1.45));
+                        // Incremento più graduale per un'animazione più morbida e rallentata
+                        const boost = Math.min(20, Math.max(10, (intensita - SOGLIA_SCUOTIMENTO) * 0.95));
                         impulsoPanariello(boost, ax, true);
                     }
                 }
@@ -721,16 +709,16 @@
                 aggiornaStatoSensoreUI('attivo', 'Sensore movimento: attivo (Orientamento)');
             }
 
-            if (statoApp === 'ESTRATTO') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
 
             if (lastOri.beta !== null && lastOri.gamma !== null) {
                 const dBeta = Math.abs(event.beta - lastOri.beta);
                 const dGamma = Math.abs(event.gamma - lastOri.gamma);
                 if ((dBeta + dGamma) > 14) {
                     const now = performance.now();
-                    if (now - lastShakeTime > 90) {
+                    if (now - lastShakeTime > 115) {
                         lastShakeTime = now;
-                        impulsoPanariello(16, event.gamma * 0.25, true);
+                        impulsoPanariello(11, event.gamma * 0.25, true);
                     }
                 }
             }
@@ -739,111 +727,132 @@
         }
 
         /**
-         * Applica un impulso fisico al panariello e fa fuoriuscire i bussolotti delle discipline
+         * Applica un impulso fisico rallentato al panariello e fa fuoriuscire i bussolotti delle discipline
          */
         function impulsoPanariello(incrementoEnergia, direzioneX = null, conBussolotti = true) {
-            if (statoApp === 'ESTRATTO') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
             statoApp = 'MESCOLAMENTO';
 
             energia = Math.min(100, energia + incrementoEnergia);
-            aggiornaBarraEnergia();
+            invitoTitolo.textContent = "Continua a scuotere...";
 
-            // Movimento fisico sincronizzato del panariello
+            // Movimento fisico morbido del panariello
             const angolo = direzioneX !== null
-                ? Math.max(-15, Math.min(15, direzioneX * 1.6))
-                : (Math.random() > 0.5 ? 12 : -12);
-            const offsetY = -Math.min(11, incrementoEnergia * 0.45);
+                ? Math.max(-13, Math.min(13, direzioneX * 1.4))
+                : (Math.random() > 0.5 ? 10 : -10);
+            const offsetY = -Math.min(10, incrementoEnergia * 0.45);
 
-            panarielloVisual.style.transition = 'transform 0.08s ease-out';
+            panarielloVisual.style.transition = 'transform 0.14s ease-out';
             panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
 
             clearTimeout(panarielloVisual._resetTimer);
             panarielloVisual._resetTimer = setTimeout(() => {
                 if (statoApp !== 'ESTRATTO') {
-                    panarielloVisual.style.transition = 'transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    panarielloVisual.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
                     panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
                 }
-            }, 95);
+            }, 150);
 
             // Fuoriuscita dei bussolotti colorati delle discipline ('buss_disciplina')
             if (conBussolotti) {
-                const quantita = energia >= 85 ? 5 : 3;
+                const quantita = energia >= 80 ? 4 : 2;
                 emettiBussolottiDiscipline(quantita);
             }
 
             // Micro-vibrazione aptica sui dispositivi Android supportati
             const now = performance.now();
-            if ('vibrate' in navigator && now - lastVibrateTime > 100) {
+            if ('vibrate' in navigator && now - lastVibrateTime > 130) {
                 lastVibrateTime = now;
                 try {
-                    navigator.vibrate(28);
+                    navigator.vibrate(25);
                 } catch (e) {}
             }
 
             if (energia >= 100) {
+                avviaSciaFinalePrimaDiEstrarre();
+            }
+        }
+
+        /**
+         * Quando l'utente smette di scuotere dopo aver agitato il telefono (o al 100% di energia),
+         * il panariello continua a oscillare e a far uscire bussolotti colorati per ~1.3 secondi
+         * prima di rivelare il numero estratto.
+         */
+        function avviaSciaFinalePrimaDiEstrarre() {
+            if (statoApp === 'SCIA_FINALE' || statoApp === 'ESTRATTO') return;
+            statoApp = 'SCIA_FINALE';
+
+            clearInterval(autoTapInterval);
+            autoTapInterval = null;
+
+            invitoTitolo.textContent = "Estrazione in corso...";
+            invitoSottotitolo.textContent = "I bussolotti stanno uscendo dal panariello";
+
+            let passiScia = 0;
+            clearInterval(sciaInterval);
+            sciaInterval = setInterval(() => {
+                passiScia++;
+                const angoloResiduo = (passiScia % 2 === 0 ? 1 : -1) * Math.max(2, 9 - passiScia);
+                panarielloVisual.style.transition = 'transform 0.16s ease-out';
+                panarielloVisual.style.transform = `rotate(${angoloResiduo}deg) translateY(-4px)`;
+
+                // Continua a far uscire i bussolotti colorati delle discipline
+                emettiBussolottiDiscipline(3);
+            }, 190);
+
+            clearTimeout(estrazioneTimer);
+            estrazioneTimer = setTimeout(() => {
+                clearInterval(sciaInterval);
+                sciaInterval = null;
+                panarielloVisual.style.transition = 'transform 0.25s ease-out';
+                panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
                 completaEstrazione();
-            }
+            }, 1350);
         }
 
-        function aggiornaBarraEnergia() {
-            const pct = Math.round(energia);
-            barraEnergia.style.width = `${pct}%`;
-            percentualeEnergia.textContent = `${pct}%`;
-
-            if (pct === 0) {
-                labelEnergia.textContent = "Pronto a mescolare";
-            } else if (pct < 45) {
-                labelEnergia.textContent = "Escono i bussolotti delle discipline...";
-            } else if (pct < 85) {
-                labelEnergia.textContent = "Continua così, quasi pronto!";
-            } else {
-                labelEnergia.textContent = "Ci siamo! Estrazione del numero!";
-            }
-        }
-
-        // Decadimento lento dell'energia se l'utente si ferma a metà
-        function avviaDecadimentoEnergia() {
+        // Controllo inerzia: se l'utente ha shakerato (energia >= 35%) e poi si ferma,
+        // fa partire la scia di bussolotti finali ed estrae automaticamente il numero!
+        function avviaControlloInerzia() {
             clearInterval(decayInterval);
             decayInterval = setInterval(() => {
-                if (statoApp === 'MESCOLAMENTO' && energia > 0 && energia < 100) {
+                if (statoApp === 'MESCOLAMENTO' && energia > 0 && !autoTapInterval) {
                     const now = performance.now();
-                    if (now - lastShakeTime > 500 && !autoTapInterval) {
-                        energia = Math.max(0, energia - 3);
-                        aggiornaBarraEnergia();
-                        if (energia === 0) {
-                            statoApp = 'PRONTO';
+                    if (now - lastShakeTime > 420) {
+                        if (energia >= 35) {
+                            avviaSciaFinalePrimaDiEstrarre();
+                        } else {
+                            energia = Math.max(0, energia - 4);
+                            if (energia === 0) {
+                                statoApp = 'PRONTO';
+                                invitoTitolo.textContent = "Scuoti lo smartphone";
+                            }
                         }
                     }
                 }
-            }, 130);
+            }, 140);
         }
-        avviaDecadimentoEnergia();
+        avviaControlloInerzia();
 
         /**
-         * Fallback universale: click sul panariello o sul pulsante "Mescola con un tocco"
+         * Fallback universale: click diretto sul panariello
          */
         function avviaMescolamentoAutomatico() {
-            if (statoApp === 'ESTRATTO' || autoTapInterval) return;
-
-            btnMescolaTocco.disabled = true;
-            btnMescolaTocco.classList.add('opacity-70');
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || autoTapInterval) return;
 
             autoTapInterval = setInterval(() => {
-                if (statoApp === 'ESTRATTO') {
+                if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') {
                     clearInterval(autoTapInterval);
                     autoTapInterval = null;
                     return;
                 }
-                impulsoPanariello(20, null, true);
-            }, 105);
+                impulsoPanariello(15, null, true);
+            }, 150);
         }
 
         panarielloBtn.addEventListener('click', () => {
-            if (statoApp === 'ESTRATTO') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
             avviaMescolamentoAutomatico();
         });
-
-        btnMescolaTocco.addEventListener('click', avviaMescolamentoAutomatico);
 
         /**
          * Estrazione finale e rivelazione del numero sul bussolotto 'buss' + Smorfia del Medi
@@ -863,6 +872,8 @@
 
             clearInterval(autoTapInterval);
             autoTapInterval = null;
+            clearInterval(sciaInterval);
+            sciaInterval = null;
 
             if ('vibrate' in navigator) {
                 try {
@@ -878,9 +889,8 @@
             void panarielloVisual.offsetWidth;
             panarielloVisual.classList.add('panariello-pop');
 
-            // Nascondi invito e barra energia
+            // Nascondi invito
             invitoBox.classList.add('hidden');
-            controlliScuotimento.classList.add('hidden');
 
             // Mostra ed eleva il bussolotto principale ('buss') con il numero estratto
             numeroCorrente.textContent = numeroEstratto;
@@ -900,16 +910,22 @@
             schedaRisultato.classList.add('card-visible');
 
             // Fuoriuscita finale celebrativa dei bussolotti delle discipline al posto dei coriandoli
-            emettiBussolottiDiscipline(18, true);
+            emettiBussolottiDiscipline(16, true);
         }
 
         /**
          * Reset completo allo stato iniziale per una nuova estrazione
          */
         function resetEstrazione() {
+            clearInterval(sciaInterval);
+            clearTimeout(estrazioneTimer);
+            clearInterval(autoTapInterval);
+            sciaInterval = null;
+            estrazioneTimer = null;
+            autoTapInterval = null;
+
             statoApp = 'PRONTO';
             energia = 0;
-            aggiornaBarraEnergia();
 
             schedaRisultato.classList.add('hidden');
             schedaRisultato.classList.remove('card-visible');
@@ -920,10 +936,11 @@
             pedinaAura.classList.remove('bg-pesca/75', 'scale-125');
             pedinaAura.classList.add('bg-pesca/35');
 
+            invitoTitolo.textContent = "Scuoti lo smartphone";
+            invitoSottotitolo.textContent = richiedePermessoIOS
+                ? "Tocca 'Attiva sensori e scuoti' oppure il panariello"
+                : "oppure tocca il panariello per estrarre";
             invitoBox.classList.remove('hidden');
-            controlliScuotimento.classList.remove('hidden');
-            btnMescolaTocco.disabled = false;
-            btnMescolaTocco.classList.remove('opacity-70');
         }
 
         btnEstraiAltro.addEventListener('click', resetEstrazione);
@@ -1022,20 +1039,20 @@
                     ? (Math.random() * Math.PI * 2)
                     : (-Math.PI / 2 + (Math.random() - 0.5) * 1.45);
                 const velocita = esplosioneFinale
-                    ? (Math.random() * 8.5 + 3.5)
-                    : (Math.random() * 6.5 + 4.2);
+                    ? (Math.random() * 6.5 + 2.8)
+                    : (Math.random() * 5.2 + 3.2);
 
                 bussolottiVolanti.push({
                     x: originX + (Math.random() - 0.5) * 44,
                     y: originY + (Math.random() - 0.5) * 16,
                     vx: Math.cos(angolo) * velocita,
-                    vy: Math.sin(angolo) * velocita - (esplosioneFinale ? 2.5 : 3.2),
+                    vy: Math.sin(angolo) * velocita - (esplosioneFinale ? 2.0 : 2.6),
                     raggio: Math.random() * 9 + 16,
                     rot: Math.random() * 360,
-                    vRot: (Math.random() - 0.5) * 10,
+                    vRot: (Math.random() - 0.5) * 8,
                     disciplina,
                     life: 1,
-                    decay: esplosioneFinale ? (Math.random() * 0.012 + 0.008) : (Math.random() * 0.015 + 0.012)
+                    decay: esplosioneFinale ? (Math.random() * 0.009 + 0.006) : (Math.random() * 0.011 + 0.008)
                 });
             }
         }
@@ -1047,7 +1064,7 @@
                 const b = bussolottiVolanti[i];
                 b.x += b.vx;
                 b.y += b.vy;
-                b.vy += 0.24;
+                b.vy += 0.17;
                 b.vx *= 0.985;
                 b.rot += b.vRot;
                 b.life -= b.decay;

@@ -147,7 +147,7 @@
             user-select: none;
         }
 
-        /* Livello frontale del panariello ('panariello_fronte.jpg') - file originale non modificato */
+        /* Livello frontale del panariello ('panariello_fronte.png') - file originale con trasparenza */
         .panariello-fronte-layer {
             pointer-events: none;
             user-select: none;
@@ -249,6 +249,12 @@
         <header class="text-center w-full flex flex-col items-center pt-1">
             <!-- Logo istituzionale 'logo medi.svg' più piccolo -->
             <div id="logo-medi-container" class="w-full max-w-[185px] sm:max-w-[215px] flex items-center justify-center">
+    <main class="relative z-10 w-full max-w-md mx-auto px-4 pt-4 pb-2 flex-grow flex flex-col items-center justify-between">
+
+        <!-- 1. INTESTAZIONE PULITA: LOGO PICCOLO + SCRITTA NERA STACCATA -->
+        <header class="text-center w-full flex flex-col items-center pt-1">
+            <!-- Logo istituzionale 'logo medi.svg' più piccolo -->
+            <div id="logo-medi-container" class="w-full max-w-[180px] sm:max-w-[205px] flex items-center justify-center">
                 <img
                     id="logo-medi-img"
                     src="logo medi.svg"
@@ -268,17 +274,17 @@
             </div>
 
             <!-- Sottotitolo staccato dal logo, solo testo nero -->
-            <p class="mt-4 text-black text-base sm:text-lg font-extrabold tracking-wide">
+            <p class="mt-5 text-black text-lg sm:text-xl font-extrabold tracking-wide">
                 La smorfia del Medi
             </p>
         </header>
 
-        <!-- 2. AREA INTERATTIVA CENTRALE: ICONA GRANDE SCUOTI + BUSSOLOTTO 'buss' + PANARIELLO -->
+        <!-- 2. AREA INTERATTIVA CENTRALE: UNA SOLA ICONA GRANDE (SENZA RIQUADRO) + PANARIELLO -->
         <section class="relative w-full flex flex-col items-center justify-center my-1" aria-label="Area estrazione tombola">
 
-            <!-- Invito grande con UNA sola icona smartphone (nessuna barra di mescolamento) -->
+            <!-- Invito senza alcun riquadro o bordo, con una sola icona grande -->
             <div id="invito-box" class="w-full mb-2 flex flex-col items-center text-center transition-all duration-300">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rossoBuss text-white flex items-center justify-center shadow-lg mb-2.5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rossoBuss text-white flex items-center justify-center shadow-lg mb-2">
                     <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
                         <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.6"/>
@@ -297,17 +303,14 @@
                 </button>
             </div>
 
-            <!-- Palcoscenico Panariello (Retro + Bussolotto 'buss' al centro + Fronte originale) -->
+            <!-- Palcoscenico Panariello (Retro + Bussolotto 'buss' + Fronte 'panariello_fronte.png') -->
             <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-end justify-center select-none">
 
-                <!-- Alone luminoso dietro al bussolotto estratto -->
-                <div id="pedina-aura" class="absolute top-6 w-40 h-40 rounded-full bg-pesca/35 blur-2xl transition-all duration-700 pointer-events-none"></div>
-
-                <!-- Pulsante interattivo Panariello (toccabile come alternativa allo scuotimento) -->
-                <button id="panariello-btn" type="button" aria-label="Tocca o scuoti per estrarre un numero dal panariello" class="relative z-20 w-52 h-60 sm:w-56 sm:h-64 flex flex-col items-center justify-end focus:outline-none cursor-pointer group">
+                <!-- Pulsante interattivo Panariello -->
+                <button id="panariello-btn" type="button" aria-label="Tocca o scuoti per estrarre un numero dal panariello" class="relative z-20 w-52 h-60 sm:w-56 sm:h-64 flex flex-col items-center justify-end focus:outline-none cursor-pointer">
                     <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
 
-                        <!-- 1. LIVELLO POSTERIORE ('panariello_retro.png') NON MODIFICATO -->
+                        <!-- 1. LIVELLO POSTERIORE ('panariello_retro.png') -->
                         <img
                             id="panariello-retro-img"
                             src="panariello_retro.png"
@@ -316,7 +319,7 @@
                             class="panariello-retro-layer absolute bottom-0 z-10 w-44 sm:w-48 h-auto object-contain"
                             onerror="attivaFallbackPanarielloRetro()"
                         />
-                        <!-- Fallback vettoriale se 'panariello_retro.png' non è ancora nella cartella -->
+                        <!-- Fallback vettoriale se 'panariello_retro.png' non è presente -->
                         <svg id="panariello-retro-fallback" viewBox="0 0 240 200" class="hidden panariello-retro-layer absolute bottom-0 z-10 w-44 sm:w-48 h-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <ellipse cx="120" cy="74" rx="96" ry="26" fill="#422108"/>
                             <ellipse cx="120" cy="78" rx="88" ry="21" fill="#2a1303"/>
@@ -324,7 +327,6 @@
 
                         <!-- 2. BUSSOLOTTO PRINCIPALE ('buss.svg') CON NUMERO ESTRATTO AL CENTRO -->
                         <div id="pedina-visual" class="buss-principale-wrap pedina-nascosta absolute top-4 z-40 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center select-none">
-                            <!-- File 'buss.svg' caricato dall'alunna (non modificato) -->
                             <img
                                 id="buss-img"
                                 src="buss.svg"
@@ -332,23 +334,21 @@
                                 class="w-full h-full object-contain pointer-events-none"
                                 onerror="attivaFallbackBuss()"
                             />
-                            <!-- Fallback vettoriale identico a 'buss.svg' se non presente nella cartella -->
                             <svg id="buss-fallback" viewBox="0 0 200 200" class="hidden w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <circle cx="100" cy="100" r="98" fill="#fbcba2"/>
                                 <circle cx="100" cy="100" r="91" fill="#df2323"/>
                                 <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
                             </svg>
 
-                            <!-- Numero estratto (1-90) sovrapposto in rosso pieno RGB (#df2323) e font Job Clarendon Bold -->
                             <span id="numero-corrente" class="numero-bussolotto-clarendon relative z-10 -ml-[100%] w-full text-center text-4xl sm:text-5xl leading-none tracking-tight pointer-events-none">
                                 --
                             </span>
                         </div>
 
-                        <!-- 3. LIVELLO FRONTALE ('panariello_fronte.jpg') ORIGINALE SENZA ALCUN DISEGNO SOSTITUTIVO -->
+                        <!-- 3. LIVELLO FRONTALE ('panariello_fronte.png') ORIGINALE CON TRASPARENZA -->
                         <img
                             id="panariello-fronte-img"
-                            src="panariello_fronte.jpg"
+                            src="panariello_fronte.png"
                             alt="Panariello della tombola"
                             class="panariello-fronte-layer absolute bottom-0 z-30 w-44 sm:w-48 h-auto object-contain"
                         />
@@ -392,17 +392,20 @@
             </div>
         </section>
 
+    </main>
+    <!-- FOOTER IN BASSO CON CREDITI COME ULTIMO ELEMENTO AL CENTRO -->
+    <footer class="relative z-10 w-full mt-auto text-center pt-2 pb-5 px-4 text-xs text-stone-800 leading-relaxed flex flex-col items-center gap-2.5">
         <!-- Indicatore diagnostico discreto dello stato sensore di movimento -->
-        <div id="stato-sensore" class="mt-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-600 flex items-center gap-1.5">
+        <div id="stato-sensore" class="px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-600 inline-flex items-center gap-1.5">
             <span id="pallino-sensore" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="testo-sensore">Sensore movimento: in attesa...</span>
         </div>
 
-    </main>
-    <!-- FOOTER CENTRATO CON CREDITI VD GRAFICA E COMUNICAZIONE -->
-    <footer class="relative z-10 text-center py-2.5 px-4 text-xs text-stone-800 leading-relaxed">
-        <p class="font-bold">Istituto Tecnico Industriale "Enrico Medi"</p>
-        <p class="text-stone-600 font-medium">A cura della VD Grafica e comunicazione</p>
+        <!-- Crediti come ultimo elemento centrato in fondo -->
+        <div class="w-full text-center">
+            <p class="font-bold">Istituto Tecnico Industriale "Enrico Medi"</p>
+            <p class="text-stone-600 font-medium">A cura della VD Grafica e comunicazione</p>
+        </div>
     </footer>
 
     <!-- =========================================================================

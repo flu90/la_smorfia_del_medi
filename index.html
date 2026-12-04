@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tombola del Medi - Open Day</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Slab Serif Clarendon-style fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Besley:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        /* Funzioni di fallback definite nell'head per evitare ReferenceError su onerror prima del parsing del body */
+        let logoUsaFallback = false;
+        let bussUsaFallback = false;
+        let retroUsaFallback = false;
+        let fronteUsaFallback = false;
+
+        function attivaFallbackLogoMedi() {
+            if (logoUsaFallback) return;
+            logoUsaFallback = true;
+            const img = document.getElementById('logo-medi-img');
+            const fallback = document.getElementById('logo-medi-fallback');
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function attivaFallbackBuss() {
+            if (bussUsaFallback) return;
+            bussUsaFallback = true;
+            const img = document.getElementById('buss-img');
+            const fallback = document.getElementById('buss-fallback');
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function attivaFallbackPanarielloRetro() {
+            if (retroUsaFallback) return;
+            retroUsaFallback = true;
+            const img = document.getElementById('panariello-retro-img');
+            const fallback = document.getElementById('panariello-retro-fallback');
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function attivaFallbackPanarielloFronte() {
+            if (fronteUsaFallback) return;
+            fronteUsaFallback = true;
+            const img = document.getElementById('panariello-fronte-img');
+            const fallback = document.getElementById('panariello-fronte-fallback');
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        clarendon: ['"Job Clarendon"', 'Clarendon', '"Clarendon BT"', 'Besley', 'Rockwell', 'serif'],
+                    },
+                    colors: {
+                        abete: {
+                            DEFAULT: '#0d3326',
+                            chiaro: '#174f3b',
+                            scuro: '#061c14',
+                        },
+                        velluto: {
+                            DEFAULT: '#6b0f1a',
+                            chiaro: '#941726',
+                            scuro: '#3d060d',
+                        },
+                        oro: {
+                            DEFAULT: '#d4af37',
+                            chiaro: '#f7e6a8',
+                            scuro: '#9e7b18',
+                        },
+                        crema: {
+                            DEFAULT: '#fdf8ef',
+                            scuro: '#f2e6d0',
+                        },
+                        /* Colori istituzionali e delle discipline caricate */
+                        pesca: '#fbcba2',
+                        rossoBuss: '#df2323',
+                        chimica: '#1aa896',
+                        elett: '#2183c8',
+                        grafica: '#e42569',
+                        informatica: '#eb6524'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* SFONDO BIANCO TEMPORANEO:
+           PROMEMORIA: sostituire questo sfondo bianco con la grafica definitiva
+           quando verrà caricata (es. background-image / gradiente finale). */
+        body {
+            background-color: #ffffff;
+            background-image: none;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            color: #1c1917;
+            touch-action: manipulation;
+        }
+
+        /* Canvas per i bussolotti delle discipline ('buss_disciplina') durante lo shaking e l'estrazione */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 35;
+        }
+
+        /* Icona telefono che si muove nel badge invito */
+        @keyframes phoneWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(-16deg); }
+            30% { transform: rotate(15deg); }
+            45% { transform: rotate(-12deg); }
+            60% { transform: rotate(10deg); }
+            75% { transform: rotate(-5deg); }
+        }
+        .animate-phone-shake {
+            animation: phoneWiggle 1.8s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Balzo finale del panariello al 100% di energia */
+        @keyframes panarielloPop {
+            0% { transform: scale(1) translateY(0); }
+            35% { transform: scale(1.08, 0.92) translateY(6px); }
+            70% { transform: scale(0.96, 1.05) translateY(-10px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        .panariello-pop {
+            animation: panarielloPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Contenitore del bussolotto principale ('buss.svg') con il numero centrato */
+        .buss-principale-wrap {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+        }
+
+        /* Livello posteriore del panariello ('panariello_retro.png') - intatto */
+        .panariello-retro-layer {
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Livello frontale del panariello ('panariello_fronte.jpg') - file originale non modificato */
+        .panariello-fronte-layer {
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Testo numero sul bussolotto: rosso pieno RGB identico al bordo (#df2323 / rgb(223, 35, 35)) in Job Clarendon Bold */
+        .numero-bussolotto-clarendon {
+            font-family: 'Job Clarendon', 'Clarendon', 'Clarendon BT', 'Besley', 'Rockwell', serif;
+            font-weight: 700;
+            color: rgb(223, 35, 35);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Stato iniziale: bussolotto nascosto dentro il cestino */
+        .pedina-nascosta {
+            transform: translateY(56px) scale(0.45);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Stato estratto: bussolotto emerge davanti/sopra il bordo del cestino con numero leggibile */
+        .pedina-estratta {
+            transform: translateY(-22px) scale(1.06);
+            opacity: 1;
+        }
+
+        /* Card pergamena per la Smorfia del Medi su sfondo bianco temporaneo */
+        .pergamena-card {
+            background: linear-gradient(180deg, #fffdf9 0%, #fdf5e6 100%);
+            border: 2px solid #df2323;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14), inset 0 0 18px rgba(251, 203, 162, 0.35);
+        }
+
+        @keyframes revealCard {
+            0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .card-visible {
+            animation: revealCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative antialiased selection:bg-pesca selection:text-stone-900">
+
+    <!-- Canvas per i bussolotti colorati delle discipline ('buss_disciplina') -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Contenitore principale mobile-first -->
+    <main class="relative z-10 w-full max-w-md mx-auto px-4 pt-3 pb-2 flex-grow flex flex-col items-center justify-between">
+
+        <!-- 1. INTESTAZIONE CON LOGO 'logo medi.svg' IN ALTO -->
+        <header class="text-center w-full flex flex-col items-center">
+            <!-- Logo istituzionale 'logo medi.svg' con fallback grafico fedele -->
+            <div id="logo-medi-container" class="w-full max-w-[290px] sm:max-w-[330px] mb-1.5 flex items-center justify-center">
+                <img
+                    id="logo-medi-img"
+                    src="logo medi.svg"
+                    alt="Istituto Tecnico Industriale Enrico Medi"
+                    class="w-full h-auto max-h-14 object-contain select-none"
+                    onerror="attivaFallbackLogoMedi()"
+                />
+                <!-- Fallback vettoriale fedele se 'logo medi.svg' non è ancora nella stessa cartella -->
+                <svg id="logo-medi-fallback" viewBox="0 0 460 112" class="hidden w-full h-auto max-h-14" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Istituto Tecnico Industriale Enrico Medi">
+                    <text x="2" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="25" letter-spacing="0.4" fill="#000000">ISTITUTO TECNICO INDUSTRIALE</text>
+                    <rect x="369" y="2" width="19" height="24" fill="#1aa896"/>
+                    <rect x="394" y="2" width="19" height="24" fill="#2183c8"/>
+                    <rect x="419" y="2" width="19" height="24" fill="#e42569"/>
+                    <rect x="444" y="2" width="16" height="24" fill="#eb6524"/>
+                    <text x="0" y="98" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="78" letter-spacing="-1.5" fill="#000000">ENRICO MEDI</text>
+                </svg>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-stone-100 border border-pesca text-stone-800 text-[11px] font-bold tracking-wider uppercase shadow-sm">
+                <span class="text-rossoBuss">✦</span>
+                <span>Open Day • Tombola del Medi</span>
+                <span class="text-rossoBuss">✦</span>
+            </div>
+        </header>
+
+        <!-- 2. AREA INTERATTIVA CENTRALE: BADGE INVITO + BUSSOLOTTO 'buss' + PANARIELLO -->
+        <section class="relative w-full flex flex-col items-center justify-center my-1" aria-label="Area estrazione tombola">
+
+            <!-- Badge invito allo scuotimento (visibile finché non si estrae) -->
+            <div id="invito-box" class="w-full mb-2 transition-all duration-300">
+                <div class="bg-stone-50/95 backdrop-blur-md border border-pesca rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center gap-3">
+                    <!-- Icona smartphone animata -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rossoBuss to-red-700 text-white flex items-center justify-center shrink-0 shadow">
+                        <svg class="w-6 h-6 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <div class="text-left flex-1 min-w-0">
+                        <p id="invito-titolo" class="text-xs sm:text-sm font-extrabold text-stone-900 leading-snug">
+                            Scuoti lo smartphone per far uscire i bussolotti!
+                        </p>
+                        <p id="invito-sottotitolo" class="text-[11px] text-stone-600 leading-tight mt-0.5">
+                            Agita il telefono oppure tocca il panariello
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pulsante dedicato per iOS / Safari (mostrato automaticamente dove richiesto) -->
+                <button id="btn-ios-permesso" type="button" class="hidden mt-2 w-full bg-gradient-to-r from-rossoBuss to-red-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Attiva sensori e scuoti</span>
+                </button>
+            </div>
+
+            <!-- Palcoscenico Panariello (Retro + Bussolotto 'buss' al centro + Fronte) -->
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-end justify-center select-none">
+
+                <!-- Alone luminoso dietro al bussolotto estratto -->
+                <div id="pedina-aura" class="absolute top-6 w-40 h-40 rounded-full bg-pesca/35 blur-2xl transition-all duration-700 pointer-events-none"></div>
+
+                <!-- Pulsante interattivo Panariello (toccabile come alternativa allo scuotimento) -->
+                <button id="panariello-btn" type="button" aria-label="Tocca o scuoti per estrarre un numero dal panariello" class="relative z-20 w-52 h-60 sm:w-56 sm:h-64 flex flex-col items-center justify-end focus:outline-none cursor-pointer group">
+                    <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
+
+                        <!-- 1. LIVELLO POSTERIORE ('panariello_retro.png') NON MODIFICATO -->
+                        <img
+                            id="panariello-retro-img"
+                            src="panariello_retro.png"
+                            alt=""
+                            aria-hidden="true"
+                            class="panariello-retro-layer absolute bottom-0 z-10 w-44 sm:w-48 h-auto object-contain"
+                            onerror="attivaFallbackPanarielloRetro()"
+                        />
+                        <!-- Fallback vettoriale se 'panariello_retro.png' non è ancora nella cartella -->
+                        <svg id="panariello-retro-fallback" viewBox="0 0 240 200" class="hidden panariello-retro-layer absolute bottom-0 z-10 w-44 sm:w-48 h-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <ellipse cx="120" cy="74" rx="96" ry="26" fill="#422108"/>
+                            <ellipse cx="120" cy="78" rx="88" ry="21" fill="#2a1303"/>
+                        </svg>
+
+                        <!-- 2. BUSSOLOTTO PRINCIPALE ('buss.svg') CON NUMERO ESTRATTO AL CENTRO -->
+                        <div id="pedina-visual" class="buss-principale-wrap pedina-nascosta absolute top-4 z-40 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center select-none">
+                            <!-- File 'buss.svg' caricato dall'alunna (non modificato) -->
+                            <img
+                                id="buss-img"
+                                src="buss.svg"
+                                alt="Bussolotto estratto"
+                                class="w-full h-full object-contain pointer-events-none"
+                                onerror="attivaFallbackBuss()"
+                            />
+                            <!-- Fallback vettoriale identico a 'buss.svg' se non presente nella cartella -->
+                            <svg id="buss-fallback" viewBox="0 0 200 200" class="hidden w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="100" cy="100" r="98" fill="#fbcba2"/>
+                                <circle cx="100" cy="100" r="91" fill="#df2323"/>
+                                <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
+                            </svg>
+
+                            <!-- Numero estratto (1-90) sovrapposto in rosso pieno RGB (#df2323) e font Job Clarendon Bold -->
+                            <span id="numero-corrente" class="numero-bussolotto-clarendon relative z-10 -ml-[100%] w-full text-center text-4xl sm:text-5xl leading-none tracking-tight pointer-events-none">
+                                --
+                            </span>
+                        </div>
+
+                        <!-- 3. LIVELLO FRONTALE ('panariello_fronte.jpg') NON MODIFICATO -->
+                        <img
+                            id="panariello-fronte-img"
+                            src="panariello_fronte.jpg"
+                            alt="Panariello della tombola"
+                            class="panariello-fronte-layer absolute bottom-0 z-30 w-44 sm:w-48 h-auto object-contain"
+                            onerror="attivaFallbackPanarielloFronte()"
+                        />
+                        <!-- Fallback vettoriale se 'panariello_fronte.jpg' non è ancora nella cartella -->
+                        <svg id="panariello-fronte-fallback" viewBox="0 0 240 140" class="hidden panariello-fronte-layer absolute bottom-0 z-30 w-44 sm:w-48 h-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="viminiCorpo" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#c99652"/>
+                                    <stop offset="50%" stop-color="#eab972"/>
+                                    <stop offset="100%" stop-color="#b88442"/>
+                                </linearGradient>
+                                <linearGradient id="nastroRosa" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#b81852"/>
+                                    <stop offset="50%" stop-color="#e42569"/>
+                                    <stop offset="100%" stop-color="#9e1244"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M24 24 C28 78, 48 118, 76 126 L164 126 C192 118, 212 78, 216 24 Z" fill="url(#viminiCorpo)" stroke="#422108" stroke-width="2"/>
+                            <path d="M31 88 Q120 104 209 88 L204 122 Q120 134 36 122 Z" fill="url(#nastroRosa)"/>
+                        </svg>
+
+                    </div>
+                </button>
+            </div>
+
+            <!-- Barra di energia dello scuotimento (0% -> 100%) + Pulsante fallback -->
+            <div id="controlli-scuotimento" class="w-full max-w-xs mt-2 flex flex-col items-center gap-2.5 transition-all duration-300">
+                <!-- Barra progresso -->
+                <div class="w-full">
+                    <div class="flex justify-between items-center text-[11px] font-bold text-stone-700 mb-1 px-0.5">
+                        <span id="label-energia">Pronto a mescolare</span>
+                        <span id="percentuale-energia">0%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-stone-200 border border-pesca p-0.5 overflow-hidden shadow-inner">
+                        <div id="barra-energia" class="h-full w-0 rounded-full bg-gradient-to-r from-rossoBuss via-red-500 to-pesca transition-all duration-100 ease-out"></div>
+                    </div>
+                </div>
+
+                <!-- Pulsante secondario fallback per PC o tocco singolo -->
+                <button id="btn-mescola-tocco" type="button" class="w-full bg-rossoBuss hover:bg-red-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl border border-red-800/30 shadow flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+                    <span>✨</span>
+                    <span>Mescola con un tocco</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. SCHEDA RISULTATO: LA SMORFIA DEL MEDI -->
+        <section id="scheda-risultato" class="hidden w-full">
+            <div class="pergamena-card rounded-2xl p-4 sm:p-5 text-stone-900 relative overflow-hidden">
+                <!-- Intestazione scheda -->
+                <div class="flex items-center justify-between border-b border-pesca pb-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rossoBuss">
+                        <span class="w-2 h-2 rounded-full bg-rossoBuss"></span>
+                        Bussolotto <strong id="badge-numero" class="text-sm font-black">--</strong>
+                    </span>
+                    <span class="text-xs font-bold text-stone-600 italic font-serif">
+                        La Smorfia del Medi
+                    </span>
+                </div>
+
+                <!-- Titolo della Smorfia -->
+                <h2 id="titolo-smorfia" class="font-serif text-xl sm:text-2xl font-extrabold text-stone-900 leading-tight mb-1.5">
+                    Titolo del Numero
+                </h2>
+
+                <!-- Descrizione -->
+                <p id="descrizione-smorfia" class="text-stone-700 text-xs sm:text-sm leading-relaxed mb-4">
+                    Descrizione del numero estratto...
+                </p>
+
+                <!-- Pulsante reset per una nuova estrazione -->
+                <button id="btn-estrai-altro" type="button" class="w-full bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 hover:brightness-110 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-md border border-pesca/60 flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer">
+                    <svg class="w-4 h-4 text-pesca" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>Estrai un altro numero</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Indicatore diagnostico discreto dello stato sensore di movimento -->
+        <div id="stato-sensore" class="mt-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-600 flex items-center gap-1.5">
+            <span id="pallino-sensore" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="testo-sensore">Sensore movimento: in attesa...</span>
+        </div>
+
+    </main>
+
+    <!-- FOOTER CON PROMEMORIA SFONDO TEMPORANEO -->
+    <footer class="relative z-10 text-center py-2 px-4 text-[11px] text-stone-500">
+        <p>Istituto Tecnico Industriale "Enrico Medi" • Open Day • <span class="text-stone-600 font-medium">Sfondo bianco temporaneo (da aggiornare con grafica finale)</span></p>
+    </footer>
+
+    <!-- =========================================================================
+         SCRIPT LOGICA E DATI DELLA TOMBOLA DEL MEDI
+         ========================================================================= -->
+    <script>
+        /**
+         * =========================================================================
+         * DATABASE "TOMBOLA DEL MEDI" (Numeri da 1 a 90)
+         * =========================================================================
+         * GUIDA RAPIDA PER L'AGGIORNAMENTO:
+         * Sostituisci o aggiungi i testi definitivi dei 90 numeri seguendo lo schema:
+         *   numero: {
+         *       titolo: "Titolo della Smorfia",
+         *       descrizione: "Testo descrittivo per l'Open Day"
+         *   },
+         * Tutti i numeri non presenti in questo elenco usano automaticamente il
+         * fallback tematico qui sotto, evitando qualsiasi errore.
+         */
+        const TOMBOLA_DATA = {
+            1: {
+                titolo: "L'Italia — Il Primo Giorno al Medi",
+                descrizione: "L'emozione del primo suono della campanella, nuovi compagni di banco e l'inizio di un percorso creativo che ti accompagnerà per cinque anni!"
+            },
+            2: {
+                titolo: "'A Piccerella — La Matita Appena Temperata",
+                descrizione: "Ogni grande progetto grafico o scientifico nasce da un primo tratto leggero su un foglio nuovo di zecca."
+            },
+            3: {
+                titolo: "'A Jatta — La Curiosità nei Laboratori",
+                descrizione: "Curiosa, agile e sempre attenta: proprio come i nostri studenti quando esplorano i software di grafica e le attrezzature multimediali."
+            },
+            4: {
+                titolo: "'O Puorco — Lo Zaino Pieno a Dicembre",
+                descrizione: "Tra libri, album da disegno, tablet e merenda natalizia, a fine quadrimestre lo zaino pesa come la slitta di Babbo Natale!"
+            },
+            5: {
+                titolo: "'A Mano — Il Lavoro di Squadra",
+                descrizione: "Al Medi nessuno resta indietro: progetti di gruppo, tutoraggio tra pari e collaborazione trasformano ogni sfida in un successo condiviso."
+            },
+            7: {
+                titolo: "'O Vaso — La Creatività che Sboccia",
+                descrizione: "Un numero magico! Nei laboratori del Medi ogni idea viene coltivata con cura fino a trasformarsi in un progetto originale."
+            },
+            8: {
+                titolo: "'A Maronna — Il Miracolo del Salvataggio Automatico",
+                descrizione: "Quando salta la luce in laboratorio ma il file era stato salvato un secondo prima: pura gioia natalizia!"
+            },
+            10: {
+                titolo: "'E Fasule — La Ricreazione Sacra",
+                descrizione: "Tra una tavola grafica e una lezione interattiva, la pausa merenda è il momento migliore per ricaricare le energie e fare amicizia."
+            },
+            12: {
+                titolo: "'E Surdate — La Classe Unita in Gita",
+                descrizione: "Tutti in fila per l'appello prima della partenza per le uscite didattiche e i viaggi d'istruzione più belli dell'anno!"
+            },
+            13: {
+                titolo: "Sant'Antonio — La Fortuna dell'Open Day",
+                descrizione: "Il numero portafortuna per eccellenza! Se hai pescato il 13 oggi, il tuo futuro scolastico parte già sotto una buona stella."
+            },
+            16: {
+                titolo: "'O Culo — L'Interrogazione Saltata per la Campanella",
+                descrizione: "Mancava solo un nome sul registro elettronico e suona la campanella dell'ultima ora: il vero spirito delle feste!"
+            },
+            17: {
+                titolo: "'A Disgrazia — Il File Senza Nome (Senza titolo_final_2_vero.psd)",
+                descrizione: "L'incubo di ogni grafico! Al Medi impariamo subito l'ordine digitale e la regola d'oro: Ctrl+S ogni due minuti!"
+            },
+            21: {
+                titolo: "'A Femmena Annura — La Carta Bianca",
+                descrizione: "Nessuna paura del foglio vuoto: con matite, tavolette grafiche e fantasia, al Medi diamo forma e colore a ogni idea."
+            },
+            22: {
+                titolo: "'E Pazze — I Prof a Fine Quadrimestre",
+                descrizione: "Tra progetti natalizi, laboratori aperti e preparativi per l'Open Day, i nostri docenti hanno una passione davvero contagiosa!"
+            },
+            25: {
+                titolo: "Natale — La Magia delle Feste al Medi",
+                descrizione: "Luci calde, grafiche augurali disegnate dagli studenti e spirito di comunità: il 25 dicembre porta allegria in tutte le nostre aule!"
+            },
+            27: {
+                titolo: "'O Cantero — La Corsa al Bagno al Cambio d'Ora",
+                descrizione: "Quei cinque minuti preziosi tra una lezione e l'altra in cui i corridoi si animano di chiacchiere e sorrisi."
+            },
+            33: {
+                titolo: "L'Anni 'e Cristo — L'Equilibrio Perfetto",
+                descrizione: "Armonia ideale tra teoria e pratica laboratoriale: il segreto per imparare divertendosi e costruire competenze solide."
+            },
+            44: {
+                titolo: "'E Ccancelle — Il Cancello alle 8:01",
+                descrizione: "Lo sprint olimpico dell'ultimo minuto per entrare prima che suoni la seconda campanella!"
+            },
+            47: {
+                titolo: "'O Muorto — Il Compagno alla Prima Ora",
+                descrizione: "Ore 8:00 del mattino: qualcuno ha ancora gli occhi assonnati, ma basta entrare nei nostri laboratori per svegliarsi subito!"
+            },
+            48: {
+                titolo: "'O Muorto che Parla — L'Interrogazione a Sorpresa",
+                descrizione: "Quando si apre il registro e scende il silenzio in aula... ma con il metodo di studio del Medi non ti fai mai cogliere impreparato!"
+            },
+            54: {
+                titolo: "'O Cappiello — Il Diploma in Testa",
+                descrizione: "Cinque anni volano tra progetti reali, PCTO e amicizie indimenticabili, fino al traguardo del diploma!"
+            },
+            60: {
+                titolo: "Se Lamenta — La Stampante Senza Toner",
+                descrizione: "Devi stampare la locandina dell'evento e finisce proprio il ciano! Meno male che nei nostri laboratori c'è sempre chi risolve."
+            },
+            68: {
+                titolo: "'A Zuppa Cotta — La Mensa e le Feste d'Istituto",
+                descrizione: "Convivialità, dolci natalizi e momenti di festa condivisi tra studenti, famiglie e docenti."
+            },
+            71: {
+                titolo: "L'Omm 'e Merda — Il Wi-Fi che Cade sul Più Bello",
+                descrizione: "Stavi caricando l'elaborato definitivo e la rete fa i capricci! Un grande classico che affrontiamo sempre con il sorriso."
+            },
+            77: {
+                titolo: "'E Diavulille — Le Scadenze dei Progetti",
+                descrizione: "Ultima ora prima della consegna: musica nelle cuffie, creatività a mille e sprint finale di gruppo per consegnare un capolavoro!"
+            },
+            88: {
+                titolo: "'E Casecavalle — La Merenda Natalizia",
+                descrizione: "Tradizione, sapori genuini e allegria: durante le feste al Medi non mancano mai occasioni per stare insieme."
+            },
+            90: {
+                titolo: "'A Paura — L'Esame di Stato (ma senza ansia!)",
+                descrizione: "Il re della Tombola! Nessuna paura per il futuro o per la maturità: al Medi costruisci giorno dopo giorno le basi per affrontare tutto da protagonista."
+            }
+        };
+
+        function getNumeroInfo(num) {
+            if (TOMBOLA_DATA[num]) {
+                return TOMBOLA_DATA[num];
+            }
+            return {
+                titolo: `Numero ${num} — La Smorfia del Medi`,
+                descrizione: `Un numero fortunato estratto dal panariello dell'Open Day! Vieni a scoprire i laboratori, le discipline e l'accoglienza dell'Istituto "Enrico Medi".`
+            };
+        }
+
+        // Elenco dei bussolotti delle discipline ('buss_disciplina')
+        const BUSS_DISCIPLINE_CONFIG = [
+            { src: 'buss_chimica.svg', colore: '#1aa896', bordo: '#fbcba2', icona: 'chimica' },
+            { src: 'buss_elett.svg', colore: '#2183c8', bordo: '#fbcba2', icona: 'elett' },
+            { src: 'buss_grafica.svg', colore: '#e42569', bordo: '#fbcba2', icona: 'grafica' },
+            { src: 'buss_inf.svg', colore: '#eb6524', bordo: '#fbcba2', icona: 'inf' }
+        ];
+
+        // Pre-caricamento immagini 'buss_disciplina' con tracciamento dello stato di caricamento
+        const immaginiDiscipline = BUSS_DISCIPLINE_CONFIG.map((cfg) => {
+            const img = new Image();
+            img.loadedOk = false;
+            img.onload = () => { img.loadedOk = true; };
+            img.onerror = () => { img.loadedOk = false; };
+            img.src = cfg.src;
+            return { img, cfg };
+        });
+
+        /**
+         * =========================================================================
+         * LOGICA RILEVAMENTO SCUOTIMENTO (DeviceMotionEvent + deviceorientation)
+         * OTTIMIZZATA PER ANDROID + PERMESSO iOS + FALLBACK TATTILE
+         * =========================================================================
+         */
+        let statoApp = 'PRONTO'; // 'PRONTO' | 'MESCOLAMENTO' | 'ESTRATTO'
+        let energia = 0; // Da 0 a 100
+        let lastNumber = null;
+        let lastShakeTime = 0;
+        let lastVibrateTime = 0;
+        let decayInterval = null;
+        let autoTapInterval = null;
+        let sensoreRilevato = false;
+
+        // Riferimenti DOM
+        const invitoBox = document.getElementById('invito-box');
+        const invitoTitolo = document.getElementById('invito-titolo');
+        const invitoSottotitolo = document.getElementById('invito-sottotitolo');
+        const btnIosPermesso = document.getElementById('btn-ios-permesso');
+
+        const pedinaVisual = document.getElementById('pedina-visual');
+        const pedinaAura = document.getElementById('pedina-aura');
+        const numeroCorrente = document.getElementById('numero-corrente');
+
+        const panarielloBtn = document.getElementById('panariello-btn');
+        const panarielloVisual = document.getElementById('panariello-visual');
+
+        const controlliScuotimento = document.getElementById('controlli-scuotimento');
+        const labelEnergia = document.getElementById('label-energia');
+        const percentualeEnergia = document.getElementById('percentuale-energia');
+        const barraEnergia = document.getElementById('barra-energia');
+        const btnMescolaTocco = document.getElementById('btn-mescola-tocco');
+
+        const schedaRisultato = document.getElementById('scheda-risultato');
+        const badgeNumero = document.getElementById('badge-numero');
+        const titoloSmorfia = document.getElementById('titolo-smorfia');
+        const descrizioneSmorfia = document.getElementById('descrizione-smorfia');
+        const btnEstraiAltro = document.getElementById('btn-estrai-altro');
+
+        const pallinoSensore = document.getElementById('pallino-sensore');
+        const testoSensore = document.getElementById('testo-sensore');
+
+        function aggiornaStatoSensoreUI(tipo, testo) {
+            testoSensore.textContent = testo;
+            pallinoSensore.className = 'w-2 h-2 rounded-full ' + (
+                tipo === 'attivo' ? 'bg-emerald-500' :
+                tipo === 'bloccato' ? 'bg-rose-500' : 'bg-amber-500'
+            );
+        }
+
+        // Rilevamento iOS 13+ che richiede consenso esplicito per DeviceMotionEvent
+        const richiedePermessoIOS = (
+            typeof DeviceMotionEvent !== 'undefined' &&
+            typeof DeviceMotionEvent.requestPermission === 'function'
+        );
+
+        if (richiedePermessoIOS) {
+            btnIosPermesso.classList.remove('hidden');
+            invitoSottotitolo.textContent = "Tocca 'Attiva sensori e scuoti' oppure il panariello";
+            aggiornaStatoSensoreUI('attesa', 'Sensore movimento: tocca per attivare su iOS');
+        }
+
+        // Richiesta permesso su iPhone / iPad
+        btnIosPermesso.addEventListener('click', async () => {
+            try {
+                const risposta = await DeviceMotionEvent.requestPermission();
+                if (risposta === 'granted') {
+                    attivaAscoltoSensori();
+                    btnIosPermesso.classList.add('hidden');
+                    invitoTitolo.textContent = "Sensori attivi! Scuoti lo smartphone!";
+                    invitoSottotitolo.textContent = "Farai uscire i bussolotti delle discipline";
+                    impulsoPanariello(22, null, true);
+                } else {
+                    btnIosPermesso.classList.add('hidden');
+                    invitoSottotitolo.textContent = "Sensore non abilitato: tocca il panariello per estrarre";
+                    aggiornaStatoSensoreUI('bloccato', 'Sensore movimento: permesso negato (usa il tocco)');
+                }
+            } catch (err) {
+                btnIosPermesso.classList.add('hidden');
+                aggiornaStatoSensoreUI('bloccato', 'Sensore movimento: non disponibile qui (usa il tocco)');
+            }
+        });
+
+        function attivaAscoltoSensori() {
+            if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+                window.addEventListener('devicemotion', gestisciMovimentoDispositivo, { passive: true });
+            }
+            if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
+                window.addEventListener('deviceorientation', gestisciOrientamentoDispositivo, { passive: true });
+            }
+        }
+
+        // Su Android e browser standard, attiva subito l'ascolto dei sensori
+        if (!richiedePermessoIOS) {
+            attivaAscoltoSensori();
+            setTimeout(() => {
+                if (!sensoreRilevato && statoApp === 'PRONTO') {
+                    aggiornaStatoSensoreUI('attesa', 'Sensore movimento: in attesa o bloccato da anteprima');
+                }
+            }, 1400);
+        }
+
+        // Calcolo accelerazione con accelerationIncludingGravity + filtro passa-alto per Android
+        let lastAcc = { x: null, y: null, z: null };
+        const SOGLIA_SCUOTIMENTO = 8.5;
+
+        function gestisciMovimentoDispositivo(event) {
+            const acc = event.accelerationIncludingGravity || event.acceleration;
+            if (!acc || (acc.x === null && acc.y === null && acc.z === null)) return;
+
+            const ax = acc.x ?? 0;
+            const ay = acc.y ?? 0;
+            const az = acc.z ?? 0;
+
+            if (!sensoreRilevato) {
+                sensoreRilevato = true;
+                aggiornaStatoSensoreUI('attivo', 'Sensore movimento: attivo (Accelerometro)');
+            }
+
+            if (statoApp === 'ESTRATTO') return;
+
+            if (lastAcc.x !== null) {
+                const deltaX = Math.abs(ax - lastAcc.x);
+                const deltaY = Math.abs(ay - lastAcc.y);
+                const deltaZ = Math.abs(az - lastAcc.z);
+                const intensita = deltaX + deltaY + deltaZ;
+
+                if (intensita > SOGLIA_SCUOTIMENTO) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 55) {
+                        lastShakeTime = now;
+                        const boost = Math.min(34, Math.max(15, (intensita - SOGLIA_SCUOTIMENTO) * 1.45));
+                        impulsoPanariello(boost, ax, true);
+                    }
+                }
+            }
+
+            lastAcc = { x: ax, y: ay, z: az };
+        }
+
+        // Fallback supplementare su rotazione/inclinazione del dispositivo
+        let lastOri = { beta: null, gamma: null };
+        function gestisciOrientamentoDispositivo(event) {
+            if (event.beta === null || event.gamma === null) return;
+
+            if (!sensoreRilevato) {
+                sensoreRilevato = true;
+                aggiornaStatoSensoreUI('attivo', 'Sensore movimento: attivo (Orientamento)');
+            }
+
+            if (statoApp === 'ESTRATTO') return;
+
+            if (lastOri.beta !== null && lastOri.gamma !== null) {
+                const dBeta = Math.abs(event.beta - lastOri.beta);
+                const dGamma = Math.abs(event.gamma - lastOri.gamma);
+                if ((dBeta + dGamma) > 14) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 90) {
+                        lastShakeTime = now;
+                        impulsoPanariello(16, event.gamma * 0.25, true);
+                    }
+                }
+            }
+
+            lastOri = { beta: event.beta, gamma: event.gamma };
+        }
+
+        /**
+         * Applica un impulso fisico al panariello e fa fuoriuscire i bussolotti delle discipline
+         */
+        function impulsoPanariello(incrementoEnergia, direzioneX = null, conBussolotti = true) {
+            if (statoApp === 'ESTRATTO') return;
+            statoApp = 'MESCOLAMENTO';
+
+            energia = Math.min(100, energia + incrementoEnergia);
+            aggiornaBarraEnergia();
+
+            // Movimento fisico sincronizzato del panariello
+            const angolo = direzioneX !== null
+                ? Math.max(-15, Math.min(15, direzioneX * 1.6))
+                : (Math.random() > 0.5 ? 12 : -12);
+            const offsetY = -Math.min(11, incrementoEnergia * 0.45);
+
+            panarielloVisual.style.transition = 'transform 0.08s ease-out';
+            panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
+
+            clearTimeout(panarielloVisual._resetTimer);
+            panarielloVisual._resetTimer = setTimeout(() => {
+                if (statoApp !== 'ESTRATTO') {
+                    panarielloVisual.style.transition = 'transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
+                }
+            }, 95);
+
+            // Fuoriuscita dei bussolotti colorati delle discipline ('buss_disciplina')
+            if (conBussolotti) {
+                const quantita = energia >= 85 ? 5 : 3;
+                emettiBussolottiDiscipline(quantita);
+            }
+
+            // Micro-vibrazione aptica sui dispositivi Android supportati
+            const now = performance.now();
+            if ('vibrate' in navigator && now - lastVibrateTime > 100) {
+                lastVibrateTime = now;
+                try {
+                    navigator.vibrate(28);
+                } catch (e) {}
+            }
+
+            if (energia >= 100) {
+                completaEstrazione();
+            }
+        }
+
+        function aggiornaBarraEnergia() {
+            const pct = Math.round(energia);
+            barraEnergia.style.width = `${pct}%`;
+            percentualeEnergia.textContent = `${pct}%`;
+
+            if (pct === 0) {
+                labelEnergia.textContent = "Pronto a mescolare";
+            } else if (pct < 45) {
+                labelEnergia.textContent = "Escono i bussolotti delle discipline...";
+            } else if (pct < 85) {
+                labelEnergia.textContent = "Continua così, quasi pronto!";
+            } else {
+                labelEnergia.textContent = "Ci siamo! Estrazione del numero!";
+            }
+        }
+
+        // Decadimento lento dell'energia se l'utente si ferma a metà
+        function avviaDecadimentoEnergia() {
+            clearInterval(decayInterval);
+            decayInterval = setInterval(() => {
+                if (statoApp === 'MESCOLAMENTO' && energia > 0 && energia < 100) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 500 && !autoTapInterval) {
+                        energia = Math.max(0, energia - 3);
+                        aggiornaBarraEnergia();
+                        if (energia === 0) {
+                            statoApp = 'PRONTO';
+                        }
+                    }
+                }
+            }, 130);
+        }
+        avviaDecadimentoEnergia();
+
+        /**
+         * Fallback universale: click sul panariello o sul pulsante "Mescola con un tocco"
+         */
+        function avviaMescolamentoAutomatico() {
+            if (statoApp === 'ESTRATTO' || autoTapInterval) return;
+
+            btnMescolaTocco.disabled = true;
+            btnMescolaTocco.classList.add('opacity-70');
+
+            autoTapInterval = setInterval(() => {
+                if (statoApp === 'ESTRATTO') {
+                    clearInterval(autoTapInterval);
+                    autoTapInterval = null;
+                    return;
+                }
+                impulsoPanariello(20, null, true);
+            }, 105);
+        }
+
+        panarielloBtn.addEventListener('click', () => {
+            if (statoApp === 'ESTRATTO') return;
+            avviaMescolamentoAutomatico();
+        });
+
+        btnMescolaTocco.addEventListener('click', avviaMescolamentoAutomatico);
+
+        /**
+         * Estrazione finale e rivelazione del numero sul bussolotto 'buss' + Smorfia del Medi
+         */
+        function estraiNumeroCasuale() {
+            let n;
+            do {
+                n = Math.floor(Math.random() * 90) + 1;
+            } while (n === lastNumber);
+            lastNumber = n;
+            return n;
+        }
+
+        function completaEstrazione() {
+            if (statoApp === 'ESTRATTO') return;
+            statoApp = 'ESTRATTO';
+
+            clearInterval(autoTapInterval);
+            autoTapInterval = null;
+
+            if ('vibrate' in navigator) {
+                try {
+                    navigator.vibrate([45, 50, 80]);
+                } catch (e) {}
+            }
+
+            const numeroEstratto = estraiNumeroCasuale();
+
+            // Balzo del panariello
+            panarielloVisual.style.transform = '';
+            panarielloVisual.classList.remove('panariello-pop');
+            void panarielloVisual.offsetWidth;
+            panarielloVisual.classList.add('panariello-pop');
+
+            // Nascondi invito e barra energia
+            invitoBox.classList.add('hidden');
+            controlliScuotimento.classList.add('hidden');
+
+            // Mostra ed eleva il bussolotto principale ('buss') con il numero estratto
+            numeroCorrente.textContent = numeroEstratto;
+            pedinaVisual.classList.remove('pedina-nascosta');
+            pedinaVisual.classList.add('pedina-estratta');
+
+            pedinaAura.classList.remove('bg-pesca/35');
+            pedinaAura.classList.add('bg-pesca/75', 'scale-125');
+
+            // Compila e rivela la scheda della Smorfia del Medi
+            const info = getNumeroInfo(numeroEstratto);
+            badgeNumero.textContent = numeroEstratto;
+            titoloSmorfia.textContent = info.titolo;
+            descrizioneSmorfia.textContent = info.descrizione;
+
+            schedaRisultato.classList.remove('hidden');
+            schedaRisultato.classList.add('card-visible');
+
+            // Fuoriuscita finale celebrativa dei bussolotti delle discipline al posto dei coriandoli
+            emettiBussolottiDiscipline(18, true);
+        }
+
+        /**
+         * Reset completo allo stato iniziale per una nuova estrazione
+         */
+        function resetEstrazione() {
+            statoApp = 'PRONTO';
+            energia = 0;
+            aggiornaBarraEnergia();
+
+            schedaRisultato.classList.add('hidden');
+            schedaRisultato.classList.remove('card-visible');
+
+            pedinaVisual.classList.remove('pedina-estratta');
+            pedinaVisual.classList.add('pedina-nascosta');
+
+            pedinaAura.classList.remove('bg-pesca/75', 'scale-125');
+            pedinaAura.classList.add('bg-pesca/35');
+
+            invitoBox.classList.remove('hidden');
+            controlliScuotimento.classList.remove('hidden');
+            btnMescolaTocco.disabled = false;
+            btnMescolaTocco.classList.remove('opacity-70');
+        }
+
+        btnEstraiAltro.addEventListener('click', resetEstrazione);
+
+        /**
+         * =========================================================================
+         * CANVAS BUSSOLOTTI DELLE DISCIPLINE ('buss_disciplina')
+         * Sostituiscono completamente i coriandoli durante lo shaking e l'estrazione
+         * =========================================================================
+         */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 0, ch = 0;
+        let bussolottiVolanti = [];
+
+        function ridimensionaCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ridimensionaCanvas);
+        ridimensionaCanvas();
+
+        /**
+         * Disegna un bussolotto delle discipline sul canvas:
+         * usa l'immagine SVG caricata ('buss_chimica.svg', 'buss_elett.svg',
+         * 'buss_grafica.svg', 'buss_inf.svg') se disponibile, oppure il fallback
+         * vettoriale con gli stessi colori e icone bianche.
+         */
+        function disegnaBussolottoDisciplina(ctx, item, raggio) {
+            const { img, cfg } = item.disciplina;
+            const diam = raggio * 2;
+
+            if (img && img.complete && img.loadedOk && img.naturalWidth > 0) {
+                ctx.drawImage(img, -raggio, -raggio, diam, diam);
+                return;
+            }
+
+            // Fallback vettoriale fedele a 'buss_disciplina'
+            ctx.beginPath();
+            ctx.arc(0, 0, raggio, 0, Math.PI * 2);
+            ctx.fillStyle = cfg.colore;
+            ctx.fill();
+
+            ctx.lineWidth = Math.max(2, raggio * 0.14);
+            ctx.strokeStyle = cfg.bordo;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = '#ffffff';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(1.5, raggio * 0.08);
+
+            if (cfg.icona === 'chimica') {
+                // Beuta/matraccio bianco
+                ctx.beginPath();
+                ctx.moveTo(-raggio * 0.14, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.14, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.14, -raggio * 0.08);
+                ctx.lineTo(raggio * 0.38, raggio * 0.28);
+                ctx.quadraticCurveTo(raggio * 0.42, raggio * 0.38, raggio * 0.28, raggio * 0.38);
+                ctx.lineTo(-raggio * 0.28, raggio * 0.38);
+                ctx.quadraticCurveTo(-raggio * 0.42, raggio * 0.38, -raggio * 0.38, raggio * 0.28);
+                ctx.lineTo(-raggio * 0.14, -raggio * 0.08);
+                ctx.closePath();
+                ctx.stroke();
+            } else if (cfg.icona === 'elett') {
+                // Casa + smartphone bianco
+                ctx.beginPath();
+                ctx.moveTo(-raggio * 0.38, -raggio * 0.05);
+                ctx.lineTo(0, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.38, -raggio * 0.05);
+                ctx.stroke();
+                ctx.strokeRect(-raggio * 0.14, -raggio * 0.04, raggio * 0.28, raggio * 0.42);
+            } else if (cfg.icona === 'grafica') {
+                // Fotocamera bianca
+                ctx.strokeRect(-raggio * 0.38, -raggio * 0.2, raggio * 0.76, raggio * 0.46);
+                ctx.beginPath();
+                ctx.arc(0, raggio * 0.03, raggio * 0.16, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // Monitor + tastiera bianchi ('buss_inf')
+                ctx.strokeRect(-raggio * 0.34, -raggio * 0.34, raggio * 0.68, raggio * 0.4);
+                ctx.strokeRect(-raggio * 0.36, raggio * 0.16, raggio * 0.72, raggio * 0.18);
+            }
+        }
+
+        function emettiBussolottiDiscipline(quantita = 4, esplosioneFinale = false) {
+            const rect = panarielloBtn.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height * 0.22;
+
+            for (let i = 0; i < quantita; i++) {
+                const disciplina = immaginiDiscipline[Math.floor(Math.random() * immaginiDiscipline.length)];
+                const angolo = esplosioneFinale
+                    ? (Math.random() * Math.PI * 2)
+                    : (-Math.PI / 2 + (Math.random() - 0.5) * 1.45);
+                const velocita = esplosioneFinale
+                    ? (Math.random() * 8.5 + 3.5)
+                    : (Math.random() * 6.5 + 4.2);
+
+                bussolottiVolanti.push({
+                    x: originX + (Math.random() - 0.5) * 44,
+                    y: originY + (Math.random() - 0.5) * 16,
+                    vx: Math.cos(angolo) * velocita,
+                    vy: Math.sin(angolo) * velocita - (esplosioneFinale ? 2.5 : 3.2),
+                    raggio: Math.random() * 9 + 16,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10,
+                    disciplina,
+                    life: 1,
+                    decay: esplosioneFinale ? (Math.random() * 0.012 + 0.008) : (Math.random() * 0.015 + 0.012)
+                });
+            }
+        }
+
+        function animaCanvas() {
+            ctx.clearRect(0, 0, cw, ch);
+
+            for (let i = bussolottiVolanti.length - 1; i >= 0; i--) {
+                const b = bussolottiVolanti[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                b.vy += 0.24;
+                b.vx *= 0.985;
+                b.rot += b.vRot;
+                b.life -= b.decay;
+
+                if (b.life <= 0 || b.y > ch + 60) {
+                    bussolottiVolanti.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate((b.rot * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.2));
+                disegnaBussolottoDisciplina(ctx, b, b.raggio);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animaCanvas);
+        }
+
+        window.onload = function () {
+            animaCanvas();
+        };
+    </script>
+</body>
+</html>

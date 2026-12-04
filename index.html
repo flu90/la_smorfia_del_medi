@@ -126,13 +126,9 @@
     <canvas id="fx-canvas"></canvas>
 
     <!-- Contenitore 16:9 pulito, senza bordi né riquadri -->
-    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] md:aspect-video md:min-h-0 md:my-auto mx-auto px-6 py-6 flex flex-col items-center justify-between">
+    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-5 flex flex-col items-center justify-between">
 
-        <!-- 1. UNICO HEADER PULITO: LOGO ORIGINALE + SCRITTA NERA STACCATA -->
-        <header class="w-full flex flex-col items-center text-center pt-1">
-            <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
-                <img
-        <!-- 1. UNICO HEADER PULITO: LOGO ORIGINALE (pronto per nuovo logo) -->
+        <!-- 1. UNICO HEADER PULITO: LOGO ORIGINALE -->
         <header class="w-full flex flex-col items-center text-center pt-1">
             <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
                 <img
@@ -168,7 +164,7 @@
                 </div>
 
                 <!-- Panariello senza alcuna ombra sotto (solo retro + fronte originale) -->
-                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[392px] h-[424px] sm:w-[424px] sm:h-[456px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
+                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[360px] h-[390px] sm:w-[410px] sm:h-[440px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
                     <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
                         <!-- Retro panariello -->
                         <img
@@ -176,7 +172,7 @@
                             src="panariello_retro.png"
                             alt=""
                             aria-hidden="true"
-                            class="pointer-events-none select-none absolute bottom-0 z-10 w-[376px] sm:w-[392px] max-w-full h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-10 w-[350px] sm:w-[390px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
 
@@ -185,7 +181,7 @@
                             id="panariello-fronte-img"
                             src="panariello_fronte.png"
                             alt="Panariello della tombola"
-                            class="pointer-events-none select-none absolute bottom-0 z-20 w-[376px] sm:w-[392px] max-w-full h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-20 w-[350px] sm:w-[390px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
                     </div>

@@ -54,6 +54,7 @@
                     colors: {
                         pesca: '#fbcba2',
                         rossoBuss: '#df2323',
+                        magentaInvito: '#e72c63',
                         chimica: '#1aa896',
                         elett: '#2183c8',
                         grafica: '#e42569',
@@ -131,6 +132,10 @@
         <header class="w-full flex flex-col items-center text-center pt-1">
             <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
                 <img
+        <!-- 1. UNICO HEADER PULITO: LOGO ORIGINALE (pronto per nuovo logo) -->
+        <header class="w-full flex flex-col items-center text-center pt-1">
+            <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
+                <img
                     id="logo-medi-img"
                     src="logo_medi.svg"
                     alt="Istituto Tecnico Industriale Enrico Medi"
@@ -138,36 +143,32 @@
                     onerror="caricaLogoAlternativo(this)"
                 />
             </div>
-
-            <p class="mt-5 text-black text-lg sm:text-xl font-extrabold tracking-wide">
-                La smorfia del Medi
-            </p>
         </header>
 
         <!-- 2. AREA CENTRALE -->
         <main class="w-full flex-grow flex flex-col items-center justify-center my-2">
 
-            <!-- FASE A: INVITO (UNA SOLA ICONA GRANDE) + PANARIELLO (SCOMPAIONO AL TERMINE DELL'ANIMAZIONE) -->
+            <!-- FASE A: INVITO (PRIMA IL TESTO PIÙ GRANDE, POI ICONA #e72c63, POI PULSANTE #e72c63) + PANARIELLO -->
             <div id="fase-estrazione" class="w-full flex flex-col items-center justify-center">
 
-                <!-- Invito pulito con una sola icona grande -->
+                <!-- Invito pulito -->
                 <div id="invito-box" class="flex flex-col items-center text-center mb-4">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rossoBuss text-white flex items-center justify-center mb-2.5">
+                    <p id="invito-titolo" class="text-lg sm:text-xl font-extrabold text-black leading-snug mb-2.5">
+                        Scuoti lo smartphone
+                    </p>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-magentaInvito text-white flex items-center justify-center mb-2.5">
                         <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
                             <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.6"/>
                         </svg>
                     </div>
-                    <p id="invito-titolo" class="text-base sm:text-lg font-extrabold text-black leading-snug">
-                        Scuoti lo smartphone
-                    </p>
-                    <button id="btn-attiva-sensori" type="button" class="mt-2 bg-rossoBuss text-white font-bold text-xs sm:text-sm py-2 px-5 rounded-xl cursor-pointer active:scale-95 transition">
-                        Attiva i sensori
+                    <button id="btn-attiva-sensori" type="button" class="mt-1 bg-magentaInvito text-white font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl cursor-pointer active:scale-95 transition">
+                        Attiva i sensori per scuotere
                     </button>
                 </div>
 
                 <!-- Panariello senza alcuna ombra sotto (solo retro + fronte originale) -->
-                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-48 h-56 sm:w-56 sm:h-64 flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
+                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[392px] h-[424px] sm:w-[424px] sm:h-[456px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
                     <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
                         <!-- Retro panariello -->
                         <img
@@ -175,7 +176,7 @@
                             src="panariello_retro.png"
                             alt=""
                             aria-hidden="true"
-                            class="pointer-events-none select-none absolute bottom-0 z-10 w-44 sm:w-48 h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-10 w-[376px] sm:w-[392px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
 
@@ -184,7 +185,7 @@
                             id="panariello-fronte-img"
                             src="panariello_fronte.png"
                             alt="Panariello della tombola"
-                            class="pointer-events-none select-none absolute bottom-0 z-20 w-44 sm:w-48 h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-20 w-[376px] sm:w-[392px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
                     </div>

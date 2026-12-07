@@ -106,12 +106,14 @@
             transform-origin: bottom center;
         }
 
-        /* Numero sul bussolotto in rosso pieno RGB identico al bordo e font Job Clarendon Bold */
+        /* Numero sul bussolotto in rosso pieno RGB identico al bordo e font Clarendon uniforme su tutte le cifre */
         .numero-bussolotto-clarendon {
-            font-family: 'Job Clarendon', 'Clarendon', 'Clarendon BT', 'Besley', 'Rockwell', serif;
-            font-weight: 700;
-            color: rgb(223, 35, 35);
-            font-variant-numeric: tabular-nums;
+            font-family: 'Besley', Georgia, serif;
+            font-weight: 800;
+            color: #df2323 !important;
+            font-variant-numeric: lining-nums;
+            font-feature-settings: "lnum" 1, "tnum" 0;
+            letter-spacing: -0.02em;
         }
 
         @keyframes revealCard {
@@ -778,6 +780,7 @@
             numeroCorrente.textContent = numeroEstratto;
             const info = getNumeroInfo(numeroEstratto);
             nomeSmorfiaNapoletana.textContent = info.smorfia;
+            // Nota: titoloSmorfia e descrizioneSmorfia restano sull'esempio in attesa dei 90 testi definitivi
             [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, socialShareBox, btnEstraiAltro].forEach((el, idx) => {
                 el.classList.remove('text-reveal', 'text-reveal-delay-1', 'text-reveal-delay-2', 'text-reveal-delay-3', 'text-reveal-delay-4');
                 void el.offsetWidth;
@@ -1005,7 +1008,7 @@
                 }
 
                 octx.fillStyle = 'rgb(223, 35, 35)';
-                octx.font = `700 ${Math.round(64 * sc)}px "Job Clarendon", Clarendon, Besley, serif`;
+                octx.font = `800 ${Math.round(64 * sc)}px "Besley", Georgia, serif`;
                 octx.textAlign = 'center';
                 octx.textBaseline = 'middle';
                 octx.fillText(String(numeroEstratto), 0, 3 * sc);
@@ -1059,25 +1062,31 @@
             staGenerandoGif = true;
 
             const info = getNumeroInfo(lastNumber);
-            const testoCondivisione = `Ho estratto il numero ${lastNumber} (${info.smorfia}) — "${info.titolo}" alla Tombola dell'Open Day dell'ITI "Enrico Medi"! Scopri la scuola: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/`;
+            const titoloAttuale = titoloSmorfia.textContent.trim();
+            const testoCondivisione = `Ho estratto il numero ${lastNumber} (${info.smorfia}) — "${titoloAttuale}" alla Tombola dell'Open Day dell'ITI "Enrico Medi"! Scopri la scuola: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/`;
 
             socialShareFeedback.classList.remove('hidden');
             socialShareFeedback.textContent = 'Creazione della GIF animata in corso...';
 
             try {
-                const gifBlob = await generaGifEstrazione(lastNumber, info);
+                const gifBlob = await generaGifEstrazione(lastNumber, {
+                    smorfia: info.smorfia,
+                    titolo: titoloAttuale,
+                    descrizione: descrizioneSmorfia.textContent.trim()
+                });
                 const fileGif = new File([gifBlob], `tombola-medi-${lastNumber}.gif`, { type: 'image/gif' });
 
+                // 1. Su smartphone (iOS / Android): apre direttamente il menu nativo con il file GIF pronto da inviare alle Storie di Instagram o Facebook
                 if (navigator.canShare && navigator.canShare({ files: [fileGif] })) {
-                    socialShareFeedback.textContent = `Apertura condivisione per ${piattaforma}...`;
+                    socialShareFeedback.textContent = `Seleziona ${piattaforma} (Storie o Post) per pubblicare la GIF...`;
                     await navigator.share({
+                        files: [fileGif],
                         title: `Tombola del Medi - Numero ${lastNumber}`,
-                        text: testoCondivisione,
-                        files: [fileGif]
+                        text: testoCondivisione
                     });
-                    socialShareFeedback.textContent = 'GIF pronta per i tuoi social!';
+                    socialShareFeedback.textContent = `GIF condivisa su ${piattaforma}!`;
                 } else {
-                    // Fallback su desktop/browser senza Web Share file: scarica la GIF e apre il social
+                    // 2. Fallback: salva la GIF sul dispositivo e tenta l'apertura diretta dell'app social
                     const urlDownload = URL.createObjectURL(gifBlob);
                     const a = document.createElement('a');
                     a.href = urlDownload;
@@ -1085,14 +1094,26 @@
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
-                    setTimeout(() => URL.revokeObjectURL(urlDownload), 4000);
+                    setTimeout(() => URL.revokeObjectURL(urlDownload), 5000);
 
-                    if (piattaforma === 'Facebook') {
-                        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://www.itimedi.edu.it/documento/orientaamento-in-entrata/')}&quote=${encodeURIComponent(testoCondivisione)}`;
-                        window.open(fbUrl, '_blank', 'noopener,noreferrer');
-                        socialShareFeedback.textContent = 'GIF scaricata! Caricala nel tuo post su Facebook.';
+                    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                    if (piattaforma === 'Instagram') {
+                        socialShareFeedback.textContent = 'GIF salvata! Apertura di Instagram per la tua Storia...';
+                        if (isMobile) {
+                            setTimeout(() => {
+                                window.location.href = 'instagram://story-camera';
+                            }, 450);
+                        }
                     } else {
-                        socialShareFeedback.textContent = 'GIF scaricata! Caricala subito nelle tue Storie o Post su Instagram.';
+                        socialShareFeedback.textContent = 'GIF salvata! Apertura di Facebook per la tua Storia...';
+                        if (isMobile) {
+                            setTimeout(() => {
+                                window.location.href = 'fb://composer';
+                            }, 450);
+                        } else {
+                            const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://www.itimedi.edu.it/documento/orientaamento-in-entrata/')}&quote=${encodeURIComponent(testoCondivisione)}`;
+                            window.open(fbUrl, '_blank', 'noopener,noreferrer');
+                        }
                     }
                 }
             } catch (err) {

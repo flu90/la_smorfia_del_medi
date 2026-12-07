@@ -8,6 +8,9 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
+    <!-- Libreria gif.js per generare la GIF animata dell'estrazione da condividere sui social -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    
     <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Besley (Clarendon-style fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +19,7 @@
     <script>
         /* Funzioni di fallback definite nell'head */
         let bussUsaFallback = false;
-        let retroUsaFallback = false;
+        let bussEmergenteUsaFallback = false;
 
         function caricaLogoAlternativo(img) {
             if (!img.dataset.provatoPng) {
@@ -34,11 +37,11 @@
             if (fallback) fallback.classList.remove('hidden');
         }
 
-        function attivaFallbackPanarielloRetro() {
-            if (retroUsaFallback) return;
-            retroUsaFallback = true;
-            const img = document.getElementById('panariello-retro-img');
-            const fallback = document.getElementById('panariello-retro-fallback');
+        function attivaFallbackBussEmergente() {
+            if (bussEmergenteUsaFallback) return;
+            bussEmergenteUsaFallback = true;
+            const img = document.getElementById('buss-emergente-img');
+            const fallback = document.getElementById('buss-emergente-fallback');
             if (img) img.classList.add('hidden');
             if (fallback) fallback.classList.remove('hidden');
         }
@@ -112,14 +115,13 @@
         }
 
         @keyframes revealCard {
-            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
         .card-visible {
-            animation: revealCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: revealCard 0.35s ease-out forwards;
         }
 
-        /* Animazione comparsa graduale per i testi sotto il numero estratto */
         @keyframes fadeUpText {
             0% { opacity: 0; transform: translateY(12px); }
             100% { opacity: 1; transform: translateY(0); }
@@ -128,10 +130,10 @@
             opacity: 0;
             animation: fadeUpText 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        .text-reveal-delay-1 { animation-delay: 0.08s; }
-        .text-reveal-delay-2 { animation-delay: 0.18s; }
-        .text-reveal-delay-3 { animation-delay: 0.28s; }
-        .text-reveal-delay-4 { animation-delay: 0.38s; }
+        .text-reveal-delay-1 { animation-delay: 0.06s; }
+        .text-reveal-delay-2 { animation-delay: 0.16s; }
+        .text-reveal-delay-3 { animation-delay: 0.26s; }
+        .text-reveal-delay-4 { animation-delay: 0.36s; }
     </style>
 </head>
 <body class="flex flex-col items-center justify-between antialiased">
@@ -139,10 +141,10 @@
     <!-- Canvas bussolotti discipline ('buss_disciplina') -->
     <canvas id="fx-canvas"></canvas>
 
-    <!-- Contenitore 16:9 pulito, senza bordi né riquadri -->
+    <!-- Contenitore fluido senza bordi né riquadri -->
     <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-5 flex flex-col items-center justify-between">
 
-        <!-- 1. UNICO HEADER PULITO: LOGO ORIGINALE -->
+        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE -->
         <header class="w-full flex flex-col items-center text-center pt-1">
             <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
                 <img
@@ -158,7 +160,7 @@
         <!-- 2. AREA CENTRALE -->
         <main class="w-full flex-grow flex flex-col items-center justify-center my-2">
 
-            <!-- FASE A: INVITO (PRIMA IL TESTO PIÙ GRANDE, POI ICONA #e72c63, POI PULSANTE #e72c63) + PANARIELLO -->
+            <!-- FASE A: INVITO + PANARIELLO + BUSSOLOTTO CHE ESCE DAL PANARIELLO -->
             <div id="fase-estrazione" class="w-full flex flex-col items-center justify-center">
 
                 <!-- Invito pulito -->
@@ -177,7 +179,7 @@
                     </button>
                 </div>
 
-                <!-- Panariello senza alcuna ombra sotto (solo retro + fronte originale) -->
+                <!-- Panariello (retro z-10 + bussolotto emergente z-[15] + fronte z-20) -->
                 <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[360px] h-[390px] sm:w-[410px] sm:h-[440px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
                     <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
                         <!-- Retro panariello -->
@@ -190,24 +192,25 @@
                             onerror="this.style.display='none'"
                         />
 
-                        <!-- Bussolotto che emerge dall'interno del panariello (tra retro z-10 e fronte z-20) -->
+                        <!-- Bussolotto con il numero estratto che esce dall'interno del panariello (z-[15]) -->
                         <div
                             id="bussolotto-emergente"
-                            class="hidden pointer-events-none select-none absolute bottom-[52%] left-1/2 -translate-x-1/2 z-[15] w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center"
+                            aria-hidden="true"
+                            class="hidden pointer-events-none select-none absolute bottom-[120px] left-1/2 -translate-x-1/2 z-[15] w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center"
                         >
                             <img
+                                id="buss-emergente-img"
                                 src="buss.svg"
                                 alt=""
-                                aria-hidden="true"
                                 class="w-full h-full object-contain"
-                                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                                onerror="attivaFallbackBussEmergente()"
                             />
-                            <svg viewBox="0 0 200 200" class="hidden w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <svg id="buss-emergente-fallback" viewBox="0 0 200 200" class="hidden w-full h-full" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="100" cy="100" r="98" fill="#fbcba2"/>
                                 <circle cx="100" cy="100" r="91" fill="#df2323"/>
                                 <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
                             </svg>
-                            <span id="numero-emergente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-3xl sm:text-4xl leading-none tracking-tight">
+                            <span id="numero-emergente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-4xl sm:text-5xl leading-none tracking-tight">
                                 --
                             </span>
                         </div>
@@ -226,8 +229,8 @@
 
             <!-- FASE B: RISULTATO FINALE PULITO -->
             <section id="scheda-risultato" class="hidden w-full max-w-lg flex flex-col items-center text-center px-2">
-                <!-- Bussolotto 'buss.svg' ingrandito al centro -->
-                <div id="buss-finale-box" class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center mb-3 select-none">
+                <!-- Bussolotto 'buss.svg' ingrandito al centro con numero in rosso RGB e font Job Clarendon Bold -->
+                <div class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center mb-4 select-none">
                     <img
                         id="buss-img"
                         src="buss.svg"
@@ -240,35 +243,60 @@
                         <circle cx="100" cy="100" r="91" fill="#df2323"/>
                         <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
                     </svg>
-                    <span id="numero-corrente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl leading-none tracking-tight pointer-events-none">
+                    <span id="numero-corrente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-6xl sm:text-7xl leading-none tracking-tight pointer-events-none">
                         --
                     </span>
                 </div>
 
-                <!-- 1. Nome tradizionale della Smorfia Napoletana -->
-                <p id="nome-smorfia-napoletana" class="text-magentaInvito font-extrabold uppercase tracking-wider text-xs sm:text-sm mb-1">
-                    Nome Smorfia
+                <!-- 1. Nome tradizionale della Smorfia napoletana -->
+                <p id="nome-smorfia-napoletana" class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-magentaInvito mb-1">
+                    Natale
                 </p>
 
-                <!-- 2. Titolo scelto per il numero -->
-                <h2 id="titolo-smorfia" class="font-serif text-2xl sm:text-3xl font-extrabold text-black leading-tight mb-2">
-                    Titolo del Numero
+                <!-- 2. Titolo scelto dagli studenti -->
+                <h2 id="titolo-smorfia" class="font-serif text-2xl sm:text-3xl font-extrabold text-black leading-tight mb-2.5">
+                    La magia dello stare insieme!
                 </h2>
 
-                <!-- 3. Sottotitolo / Descrizione degli studenti -->
+                <!-- 3. Sottotitolo (descrizione degli studenti) -->
                 <p id="descrizione-smorfia" class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4 max-w-md">
-                    Descrizione del numero estratto...
+                    Al Medi non serve aspettare il 25 dicembre per sentire calore, accoglienza e spirito di squadra: qui è festa tutto l'anno!
                 </p>
 
                 <!-- 4. Testo generico comune con ringraziamenti e link Open Day -->
-                <p id="testo-generico-comune" class="text-stone-600 font-medium text-xs sm:text-sm leading-relaxed mb-6 max-w-md">
+                <p id="testo-generico-comune" class="text-stone-600 text-xs sm:text-sm font-medium leading-relaxed mb-6 max-w-md">
                     Grazie per aver giocato con noi all'Open Day dell'ITI "Enrico Medi"! Scopri i nostri 4 indirizzi, i laboratori e le date dei mini-stage nella sezione
                     <a href="https://www.itimedi.edu.it/documento/orientaamento-in-entrata/" target="_blank" rel="noopener noreferrer" class="text-magentaInvito font-bold underline">
                         Orientamento in entrata
-                    </a>.
+                    </a>
+                    del sito ufficiale.
                 </p>
 
-                <button id="btn-estrai-altro" type="button" class="bg-black text-white font-semibold text-sm py-3 px-7 rounded-xl cursor-pointer active:scale-95 transition">
+                <!-- 5. Invito in corsivo e icone Facebook / Instagram per condividere la GIF dell'estrazione -->
+                <div id="social-share-box" class="w-full flex flex-col items-center mb-5">
+                    <p class="italic text-xs sm:text-sm text-stone-700 mb-2.5">
+                        Condividi sui tuoi social il numero estratto
+                    </p>
+                    <div class="flex items-center justify-center gap-4">
+                        <!-- Icona Facebook -->
+                        <button id="btn-share-facebook" type="button" aria-label="Condividi su Facebook" class="w-11 h-11 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+                            </svg>
+                        </button>
+
+                        <!-- Icona Instagram -->
+                        <button id="btn-share-instagram" type="button" aria-label="Condividi su Instagram" class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="social-share-feedback" class="hidden text-xs font-semibold text-magentaInvito mt-2"></p>
+                </div>
+
+                <!-- Pulsante "Estrai un altro numero" in rosso -->
+                <button id="btn-estrai-altro" type="button" class="bg-rossoBuss text-white font-semibold text-sm py-3 px-7 rounded-xl cursor-pointer active:scale-95 transition">
                     Estrai un altro numero
                 </button>
             </section>
@@ -289,7 +317,10 @@
     <script>
         /**
          * DATABASE "TOMBOLA DEL MEDI" (Numeri da 1 a 90)
-         * Struttura separata: smorfia (nome tradizionale), titolo (titolo Medi), descrizione (sottotitolo)
+         * Struttura pronta per accogliere il file definitivo con i 90 testi rivisti:
+         * - smorfia: nome tradizionale della Smorfia napoletana
+         * - titolo: titolo senza ripetere numero o nome della smorfia
+         * - descrizione: sottotitolo scritto dagli studenti
          */
         const TOMBOLA_DATA = {
             1: {
@@ -317,11 +348,6 @@
                 titolo: "Cinque anni mano nella mano",
                 descrizione: "Dammi il cinque! Al Medi non cammini mai senza sostegno: per cinque anni hai compagni, tutor e docenti pronti a tifare per te fino al diploma."
             },
-            7: {
-                smorfia: "'O vaso",
-                titolo: "Qui le tue idee mettono radici",
-                descrizione: "Hai presente quando hai un'idea pazzesca in testa? Portala al Medi: qui trova il terreno perfetto per crescere e lasciare tutti a bocca aperta!"
-            },
             8: {
                 smorfia: "'A Maronna",
                 titolo: "Il miracolo del salvataggio automatico!",
@@ -332,45 +358,15 @@
                 titolo: "La ricreazione è sacra!",
                 descrizione: "Suona la campanella di metà mattina: corridoi in festa, merende condivise e risate che ti ricaricano meglio di una batteria al litio!"
             },
-            12: {
-                smorfia: "'E surdate",
-                titolo: "Tutti in fila per la gita!",
-                descrizione: "L'appello davanti al pullman all'alba, gli zaini pieni di snack e l'entusiasmo alle stelle: preparati a partire con la tua classe!"
-            },
             13: {
                 smorfia: "Sant'Antonio",
                 titolo: "Che fortuna sfacciata oggi!",
                 descrizione: "Hai pescato il numero portafortuna per eccellenza della Smorfia: segno chiarissimo che il tuo futuro al Medi parte già sotto una stella brillantissima!"
             },
-            16: {
-                smorfia: "'O culo",
-                titolo: "La campanella ti ha salvato!",
-                descrizione: "Il prof sta per chiamare proprio il tuo cognome e... driiin! Suona la campanella! Ammettilo, questa sì che è fortuna vera!"
-            },
-            17: {
-                smorfia: "'A disgrazia",
-                titolo: "Il file \"Definitivo_2_Vero\"",
-                descrizione: "Mai più panico da file perso! Al Medi impari subito il segreto dei veri pro: ordine digitale e Ctrl+S ogni due minuti!"
-            },
-            21: {
-                smorfia: "'A femmena annura",
-                titolo: "Niente paura del foglio bianco!",
-                descrizione: "Partire da zero ti spaventa? Qui hai strumenti spaziali e docenti al tuo fianco per trasformare anche una pagina vuota in un capolavoro!"
-            },
-            22: {
-                smorfia: "'E pazze",
-                titolo: "Un pizzico di geniale follia!",
-                descrizione: "Tutte le invenzioni più belle all'inizio sembravano un po' folli: nei nostri laboratori hai finalmente il posto giusto per provarle!"
-            },
             25: {
                 smorfia: "Natale",
                 titolo: "La magia dello stare insieme!",
                 descrizione: "Al Medi non serve aspettare il 25 dicembre per sentire calore, accoglienza e spirito di squadra: qui è festa tutto l'anno!"
-            },
-            27: {
-                smorfia: "'O cantero",
-                titolo: "Lo sprint del cambio d'ora!",
-                descrizione: "Cinque minuti cronometrati tra una lezione e l'altra per sgranchirsi le gambe, scambiare due chiacchiere e ripartire alla grande!"
             },
             30: {
                 smorfia: "'E ppalle d''o tenente",
@@ -392,50 +388,20 @@
                 titolo: "Lo scatto olimpico delle 8:01!",
                 descrizione: "Quel brivido sportivo quando acceleri il passo per varcare il cancello un secondo prima della seconda campanella!"
             },
-            47: {
-                smorfia: "'O muorto",
-                titolo: "Modalità risparmio energetico alle 8:00!",
-                descrizione: "Alla prima ora hai ancora gli occhi socchiusi? Tranquillo, basta entrare in laboratorio per ricaricarti al 100% in due minuti!"
-            },
-            48: {
-                smorfia: "'O muorto che parla",
-                titolo: "Sorpresa, si interroga!",
-                descrizione: "Si apre il registro e scende il silenzio... ma con il metodo del Medi hai sempre la risposta giusta sulla punta della lingua!"
-            },
             54: {
                 smorfia: "'O cappiello",
                 titolo: "Giù il cappello davanti al tuo futuro!",
                 descrizione: "Cinque anni volano in un lampo fino al giorno del diploma, quando lancerai il cappello in aria con il sorriso più grande della tua vita!"
             },
-            60: {
-                smorfia: "Se lamenta",
-                titolo: "Manca proprio l'ultimo pezzo!",
-                descrizione: "Stai per finire il progetto e sparisce proprio l'ultimo componente! Niente panico: nei nostri laboratori c'è sempre chi ti dà una mano!"
-            },
-            68: {
-                smorfia: "'A zuppa cotta",
-                titolo: "Dolcezza e feste di classe!",
-                descrizione: "Torte fatte in casa, brindisi analcolici e risate in aula: al Medi ogni occasione è buona per festeggiare insieme!"
-            },
-            71: {
-                smorfia: "L'omm 'e merda",
-                titolo: "Quando cade il Wi-Fi sul più bello!",
-                descrizione: "Stavi caricando il capolavoro finale a dieci secondi dalla scadenza e la rete fa ciao ciao! Meno male che sappiamo sempre come cavarcela!"
-            },
-            77: {
-                smorfia: "'E diavulille",
-                titolo: "Che energia pazzesca in classe!",
-                descrizione: "Vivaci, brillanti e sempre sul pezzo: al Medi l'entusiasmo è contagioso fin dal primo minuto!"
+            75: {
+                smorfia: "Pulcinella",
+                titolo: "Genio e allegria partenopea!",
+                descrizione: "Ironia, creatività e spirito brillante: al Medi affrontiamo ogni sfida con l'energia inconfondibile della nostra terra!"
             },
             84: {
                 smorfia: "'A cchiesa",
-                titolo: "Via Buongiovanni 84 — Il cuore pulsante del Medi!",
+                titolo: "Via Buongiovanni 84: il cuore pulsante del Medi!",
                 descrizione: "Segnati questo numero civico a San Giorgio a Cremano: è l'indirizzo di una scuola aperta, accogliente e pronta a diventare la tua seconda casa!"
-            },
-            88: {
-                smorfia: "'E casecavalle",
-                titolo: "Tradizione e intelligenza artificiale!",
-                descrizione: "Radici ben salde nella nostra cultura e sguardo puntato sull'IA e sulle tecnologie più avanzate: un mix irresistibile!"
             },
             90: {
                 smorfia: "'A paura",
@@ -444,19 +410,56 @@
             }
         };
 
+        const NOMI_SMORFIA_BASE = {
+            6: "Chella ca guarda 'nterra", 7: "'O vaso", 9: "'A figliata", 11: "'E suricille",
+            12: "'E surdate", 14: "'O mbriaco", 15: "'O guaglione", 16: "'O culo",
+            17: "'A disgrazia", 18: "'O sanghe", 19: "'A resata", 20: "'A festa",
+            21: "'A femmena annura", 22: "'E pazze", 23: "'O scemo", 24: "'E gguardie",
+            26: "Nanninella", 27: "'O cantero", 28: "'E zizze", 29: "'O pate d''e ccriature",
+            31: "'O padrone 'e casa", 34: "'A capa", 35: "L'aucelluzzo", 36: "'E ccastagnelle",
+            37: "'O monaco", 38: "'E mmazzate", 39: "'A funa 'nganna", 40: "'A paposcia",
+            41: "'O curtiello", 42: "'O ccafè", 43: "Onna pereta fore 'o barcone",
+            45: "'O vino bbuono", 46: "'E denare", 47: "'O muorto", 48: "'O muorto che parla",
+            49: "'O piezzo 'e carne", 50: "'O ppane", 51: "'O ciardino", 52: "'A mamma",
+            53: "'O viecchio", 55: "'A museca", 56: "'A caruta", 57: "'O scartellato",
+            58: "'O paccotto", 59: "'E pile", 60: "Se lamenta", 61: "'O cacciatore",
+            62: "'O muorto acciso", 63: "'A sposa", 64: "'A sciammeria", 65: "'O chianto",
+            66: "'E ddoie zetelle", 67: "'O totaro int''a chitarra", 68: "'A zuppa cotta",
+            69: "Sott'e 'ncoppa", 70: "'O palazzo", 71: "L'omm 'e merda", 72: "'A maraviglia",
+            73: "'O spitale", 74: "'A grotta", 76: "'A funtana", 77: "'E diavulille",
+            78: "'A bella figliola", 79: "'O mariuolo", 80: "'A vocca", 81: "'E sciure",
+            82: "'A tavula 'mbandita", 83: "'O maletiempo", 85: "L'aneme d''o priatorio",
+            86: "'A puteca", 87: "'E perucchie", 88: "'E casecavalle", 89: "'A vecchia"
+        };
+
         function getNumeroInfo(num) {
             if (TOMBOLA_DATA[num]) {
                 return TOMBOLA_DATA[num];
             }
             return {
-                smorfia: `Numero ${num}`,
-                titolo: "Un numero fortunato per il tuo futuro!",
-                descrizione: "Un numero estratto dal panariello dell'Open Day! Vieni a scoprire i laboratori, i quattro indirizzi e l'accoglienza dell'ITI \"Enrico Medi\"."
+                smorfia: NOMI_SMORFIA_BASE[num] || `Numero ${num}`,
+                titolo: "Un numero fortunato estratto per te!",
+                descrizione: "Oggi al Medi le porte sono spalancate: vieni a scoprire i nostri laboratori, i quattro indirizzi di studio e l'accoglienza della nostra scuola!"
             };
         }
 
         // Bussolotti colorati delle discipline ('buss_disciplina')
-// ... existing code ... -->
+        const BUSS_DISCIPLINE_CONFIG = [
+            { src: 'buss_chimica.svg', colore: '#1aa896', bordo: '#fbcba2', icona: 'chimica' },
+            { src: 'buss_elett.svg', colore: '#2183c8', bordo: '#fbcba2', icona: 'elett' },
+            { src: 'buss_grafica.svg', colore: '#e42569', bordo: '#fbcba2', icona: 'grafica' },
+            { src: 'buss_inf.svg', colore: '#eb6524', bordo: '#fbcba2', icona: 'inf' }
+        ];
+
+        const immaginiDiscipline = BUSS_DISCIPLINE_CONFIG.map((cfg) => {
+            const img = new Image();
+            img.loadedOk = false;
+            img.onload = () => { img.loadedOk = true; };
+            img.onerror = () => { img.loadedOk = false; };
+            img.src = cfg.src;
+            return { img, cfg };
+        });
+
         // Stati: 'PRONTO' | 'MESCOLAMENTO' | 'SCIA_FINALE' | 'USCITA_NUMERO' | 'ESTRATTO'
         let statoApp = 'PRONTO';
         let energia = 0;
@@ -479,13 +482,69 @@
         const panarielloVisual = document.getElementById('panariello-visual');
         const panarielloRetroImg = document.getElementById('panariello-retro-img');
         const panarielloFronteImg = document.getElementById('panariello-fronte-img');
+
         const bussolottoEmergente = document.getElementById('bussolotto-emergente');
         const numeroEmergente = document.getElementById('numero-emergente');
 
         const schedaRisultato = document.getElementById('scheda-risultato');
-        const bussFinaleBox = document.getElementById('buss-finale-box');
         const numeroCorrente = document.getElementById('numero-corrente');
         const nomeSmorfiaNapoletana = document.getElementById('nome-smorfia-napoletana');
+        const titoloSmorfia = document.getElementById('titolo-smorfia');
+        const descrizioneSmorfia = document.getElementById('descrizione-smorfia');
+        const testoGenericoComune = document.getElementById('testo-generico-comune');
+        const socialShareBox = document.getElementById('social-share-box');
+        const btnShareFacebook = document.getElementById('btn-share-facebook');
+        const btnShareInstagram = document.getElementById('btn-share-instagram');
+        const socialShareFeedback = document.getElementById('social-share-feedback');
+        const btnEstraiAltro = document.getElementById('btn-estrai-altro');
+
+        let gifWorkerBlobUrl = null;
+        let staGenerandoGif = false;
+
+        const richiedePermessoIOS = (
+            typeof DeviceMotionEvent !== 'undefined' &&
+            typeof DeviceMotionEvent.requestPermission === 'function'
+        );
+
+        // Pulsante "Attiva i sensori per scuotere": sblocca iOS o attiva/avvia su Android e desktop
+        btnAttivaSensori.addEventListener('click', async () => {
+            if (richiedePermessoIOS) {
+                try {
+                    const risposta = await DeviceMotionEvent.requestPermission();
+                    if (risposta === 'granted') {
+                        attivaAscoltoSensori();
+                        btnAttivaSensori.classList.add('hidden');
+                        invitoTitolo.textContent = "Scuoti lo smartphone";
+                        impulsoPanariello(20, null, true);
+                    } else {
+                        btnAttivaSensori.classList.add('hidden');
+                        avviaMescolamentoAutomatico();
+                    }
+                } catch (err) {
+                    btnAttivaSensori.classList.add('hidden');
+                    avviaMescolamentoAutomatico();
+                }
+            } else {
+                attivaAscoltoSensori();
+                btnAttivaSensori.classList.add('hidden');
+                invitoTitolo.textContent = "Scuoti lo smartphone";
+                impulsoPanariello(20, null, true);
+            }
+        });
+
+        function attivaAscoltoSensori() {
+            if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+                window.addEventListener('devicemotion', gestisciMovimentoDispositivo, { passive: true });
+            }
+            if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
+                window.addEventListener('deviceorientation', gestisciOrientamentoDispositivo, { passive: true });
+            }
+        }
+
+        if (!richiedePermessoIOS) {
+            attivaAscoltoSensori();
+        }
+
         let lastAcc = { x: null, y: null, z: null };
         const SOGLIA_SCUOTIMENTO = 8.5;
 
@@ -546,7 +605,34 @@
 
             energia = Math.min(100, energia + incrementoEnergia);
             invitoTitolo.textContent = "Continua a scuotere...";
-// ... existing code ... -->
+
+            const angolo = direzioneX !== null
+                ? Math.max(-13, Math.min(13, direzioneX * 1.4))
+                : (Math.random() > 0.5 ? 10 : -10);
+            const offsetY = -Math.min(10, incrementoEnergia * 0.45);
+
+            panarielloVisual.style.transition = 'transform 0.14s ease-out';
+            panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
+
+            clearTimeout(panarielloVisual._resetTimer);
+            panarielloVisual._resetTimer = setTimeout(() => {
+                if (statoApp !== 'ESTRATTO' && statoApp !== 'USCITA_NUMERO') {
+                    panarielloVisual.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
+                }
+            }, 150);
+
+            if (conBussolotti) {
+                const quantita = energia >= 80 ? 4 : 2;
+                emettiBussolottiDiscipline(quantita);
+            }
+
+            const now = performance.now();
+            if ('vibrate' in navigator && now - lastVibrateTime > 130) {
+                lastVibrateTime = now;
+                try { navigator.vibrate(25); } catch (e) {}
+            }
+
             if (energia >= 100) {
                 avviaSciaFinalePrimaDiEstrarre();
             }
@@ -577,12 +663,31 @@
                 sciaInterval = null;
                 panarielloVisual.style.transition = 'transform 0.25s ease-out';
                 panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
-                animaUscitaBussolottoDalPanariello();
+                avviaAnimazioneUscitaDalPanariello();
             }, 1250);
         }
 
         function avviaControlloInerzia() {
-// ... existing code ... -->
+            clearInterval(decayInterval);
+            decayInterval = setInterval(() => {
+                if (statoApp === 'MESCOLAMENTO' && energia > 0 && !autoTapInterval) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 420) {
+                        if (energia >= 35) {
+                            avviaSciaFinalePrimaDiEstrarre();
+                        } else {
+                            energia = Math.max(0, energia - 4);
+                            if (energia === 0) {
+                                statoApp = 'PRONTO';
+                                invitoTitolo.textContent = "Scuoti lo smartphone";
+                            }
+                        }
+                    }
+                }
+            }, 140);
+        }
+        avviaControlloInerzia();
+
         function avviaMescolamentoAutomatico() {
             if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || autoTapInterval) return;
 
@@ -611,103 +716,79 @@
         }
 
         /**
-         * FASE INTERMEDIA: Il numero estratto esce dall'interno del panariello,
-         * si alza, mentre il panariello sfuma via, poi si ingrandisce al centro
-         * e infine lascia spazio ai testi della Smorfia.
+         * Anima il bussolotto che esce dall'interno del panariello, sale e si ingrandisce al centro
          */
-        function animaUscitaBussolottoDalPanariello() {
+        function avviaAnimazioneUscitaDalPanariello() {
             if (statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
             statoApp = 'USCITA_NUMERO';
+
+            const numeroEstratto = estraiNumeroCasuale();
+            numeroEmergente.textContent = numeroEstratto;
+
+            invitoBox.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+            invitoBox.style.opacity = '0';
+            invitoBox.style.transform = 'translateY(-10px)';
+
+            bussolottoEmergente.classList.remove('hidden');
+            bussolottoEmergente.style.transition = 'none';
+            bussolottoEmergente.style.opacity = '1';
+            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';
+
+            void bussolottoEmergente.offsetWidth;
+
+            bussolottoEmergente.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+            bussolottoEmergente.style.transform = 'translate(-50%, -145px) scale(1.25)';
+
+            setTimeout(() => {
+                panarielloRetroImg.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+                panarielloFronteImg.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+                panarielloRetroImg.style.opacity = '0';
+                panarielloFronteImg.style.opacity = '0';
+                panarielloRetroImg.style.transform = 'translateY(24px) scale(0.94)';
+                panarielloFronteImg.style.transform = 'translateY(24px) scale(0.94)';
+
+                bussolottoEmergente.style.transition = 'transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1)';
+                bussolottoEmergente.style.transform = 'translate(-50%, -195px) scale(1.6)';
+            }, 520);
+
+            clearTimeout(uscitaTimer);
+            uscitaTimer = setTimeout(() => {
+                completaEstrazione(numeroEstratto);
+            }, 1150);
+        }
+
+        function completaEstrazione(numeroEstratto) {
+            if (statoApp === 'ESTRATTO') return;
+            statoApp = 'ESTRATTO';
 
             clearInterval(autoTapInterval);
             autoTapInterval = null;
             clearInterval(sciaInterval);
             sciaInterval = null;
 
-            const numeroEstratto = estraiNumeroCasuale();
-            numeroEmergente.textContent = numeroEstratto;
-
-            // 1. Prepara il bussolotto dentro l'imboccatura del panariello
-            bussolottoEmergente.style.transition = 'none';
-            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.55) rotate(-14deg)';
-            bussolottoEmergente.style.opacity = '0';
-            bussolottoEmergente.classList.remove('hidden');
-
-            // Sfuma l'invito in alto
-            invitoBox.style.transition = 'opacity 0.3s ease';
-            invitoBox.style.opacity = '0';
-
-            // 2. Il bussolotto salta fuori dall'imboccatura verso l'alto
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    bussolottoEmergente.style.transition = 'transform 0.55s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease';
-                    bussolottoEmergente.style.opacity = '1';
-                    bussolottoEmergente.style.transform = 'translate(-50%, -155px) scale(1.15) rotate(6deg)';
-                });
-            });
-
-            // 3. Il panariello sfuma via e il bussolotto si ingrandisce al centro dello schermo
-            clearTimeout(uscitaTimer);
-            uscitaTimer = setTimeout(() => {
-                bussolottoEmergente.style.zIndex = '40';
-                panarielloRetroImg.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-                panarielloFronteImg.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-                panarielloRetroImg.style.opacity = '0';
-                panarielloFronteImg.style.opacity = '0';
-                panarielloRetroImg.style.transform = 'translateY(24px) scale(0.94)';
-                panarielloFronteImg.style.transform = 'translateY(24px) scale(0.94)';
-
-                bussolottoEmergente.style.transition = 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
-                bussolottoEmergente.style.transform = 'translate(-50%, -125px) scale(1.6) rotate(0deg)';
-
-                // 4. Mostra la scheda finale con il numero ingrandito al centro e comparsa graduale dei testi
-                uscitaTimer = setTimeout(() => {
-                    completaEstrazione(numeroEstratto);
-                }, 520);
-            }, 540);
-        }
-
-        /**
-         * Mostra il numero ingrandito al centro e fa comparire in sequenza:
-         * 1. Nome della Smorfia napoletana
-         * 2. Titolo
-         * 3. Sottotitolo
-         * 4. Testo generico comune
-         */
-        function completaEstrazione(numeroEstratto) {
-            if (statoApp === 'ESTRATTO') return;
-            statoApp = 'ESTRATTO';
-
             if ('vibrate' in navigator) {
                 try { navigator.vibrate([45, 50, 80]); } catch (e) {}
             }
 
-            // Nasconde definitivamente la fase panariello e pulisce il canvas
             faseEstrazione.classList.add('hidden');
             bussolottoEmergente.classList.add('hidden');
             bussolottiVolanti = [];
             ctx.clearRect(0, 0, cw, ch);
 
-            // Popola numero e testi
             numeroCorrente.textContent = numeroEstratto;
             const info = getNumeroInfo(numeroEstratto);
             nomeSmorfiaNapoletana.textContent = info.smorfia;
-            titoloSmorfia.textContent = info.titolo;
-            descrizioneSmorfia.textContent = info.descrizione;
-
-            // Resetta e riattiva l'animazione sequenziale dei testi
-            [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, btnEstraiAltro].forEach((el) => {
+            [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, socialShareBox, btnEstraiAltro].forEach((el, idx) => {
                 el.classList.remove('text-reveal', 'text-reveal-delay-1', 'text-reveal-delay-2', 'text-reveal-delay-3', 'text-reveal-delay-4');
                 void el.offsetWidth;
+                el.classList.add('text-reveal', `text-reveal-delay-${Math.min(4, idx + 1)}`);
             });
 
-            nomeSmorfiaNapoletana.classList.add('text-reveal', 'text-reveal-delay-1');
-            titoloSmorfia.classList.add('text-reveal', 'text-reveal-delay-2');
-            descrizioneSmorfia.classList.add('text-reveal', 'text-reveal-delay-3');
-            testoGenericoComune.classList.add('text-reveal', 'text-reveal-delay-4');
-            btnEstraiAltro.classList.add('text-reveal', 'text-reveal-delay-4');
+            socialShareFeedback.classList.add('hidden');
+            socialShareFeedback.textContent = '';
 
             schedaRisultato.classList.remove('hidden');
+            schedaRisultato.classList.add('card-visible');
         }
 
         function resetEstrazione() {
@@ -726,18 +807,22 @@
             ctx.clearRect(0, 0, cw, ch);
 
             schedaRisultato.classList.add('hidden');
+            schedaRisultato.classList.remove('card-visible');
 
-            // Ripristina panariello, invito e bussolotto emergente
-            bussolottoEmergente.classList.add('hidden');
-            bussolottoEmergente.style.zIndex = '15';
             invitoBox.style.transition = 'none';
             invitoBox.style.opacity = '1';
+            invitoBox.style.transform = 'translateY(0px)';
+
             panarielloRetroImg.style.transition = 'none';
             panarielloFronteImg.style.transition = 'none';
             panarielloRetroImg.style.opacity = '1';
             panarielloFronteImg.style.opacity = '1';
-            panarielloRetroImg.style.transform = 'none';
-            panarielloFronteImg.style.transform = 'none';
+            panarielloRetroImg.style.transform = 'translateY(0px) scale(1)';
+            panarielloFronteImg.style.transform = 'translateY(0px) scale(1)';
+
+            bussolottoEmergente.classList.add('hidden');
+            bussolottoEmergente.style.transition = 'none';
+            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';
 
             invitoTitolo.textContent = "Scuoti lo smartphone";
             btnAttivaSensori.classList.remove('hidden');
@@ -745,4 +830,410 @@
         }
 
         btnEstraiAltro.addEventListener('click', resetEstrazione);
-// ... existing code ... -->
+
+        /**
+         * GENERAZIONE GIF ANIMATA DELL'ESTRAZIONE (SHAKING + BUSSOLOTTI COLORATI + RISULTATO)
+         * E CONDIVISIONE SU FACEBOOK / INSTAGRAM
+         */
+        async function ottieniGifWorkerUrl() {
+            if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
+            const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+            const code = await resp.text();
+            const blob = new Blob([code], { type: 'application/javascript' });
+            gifWorkerBlobUrl = URL.createObjectURL(blob);
+            return gifWorkerBlobUrl;
+        }
+
+        function spezzaTestoCanvas(ctx, testo, maxWidth) {
+            const parole = testo.split(' ');
+            const righe = [];
+            let rigaCorrente = '';
+            for (const parola of parole) {
+                const prova = rigaCorrente ? `${rigaCorrente} ${parola}` : parola;
+                if (ctx.measureText(prova).width > maxWidth && rigaCorrente) {
+                    righe.push(rigaCorrente);
+                    rigaCorrente = parola;
+                } else {
+                    rigaCorrente = prova;
+                }
+            }
+            if (rigaCorrente) righe.push(rigaCorrente);
+            return righe;
+        }
+
+        async function generaGifEstrazione(numeroEstratto, infoNumero) {
+            const workerUrl = await ottieniGifWorkerUrl();
+            const W = 420;
+            const H = 560;
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = W;
+            offCanvas.height = H;
+            const octx = offCanvas.getContext('2d');
+
+            const logoImg = document.getElementById('logo-medi-img');
+            const retroImg = document.getElementById('panariello-retro-img');
+            const fronteImg = document.getElementById('panariello-fronte-img');
+            const bussImg = document.getElementById('buss-img');
+
+            const gif = new GIF({
+                workers: 2,
+                quality: 10,
+                width: W,
+                height: H,
+                workerScript: workerUrl
+            });
+
+            // Particelle colorate delle 4 discipline per i frame dello shaking
+            const particelle = Array.from({ length: 14 }, (_, idx) => {
+                const disc = immaginiDiscipline[idx % immaginiDiscipline.length];
+                const angolo = -Math.PI / 2 + ((idx % 7) - 3) * 0.24;
+                const vel = 9 + (idx % 4) * 2.5;
+                return {
+                    x: W / 2 + ((idx % 5) - 2) * 14,
+                    y: 255,
+                    vx: Math.cos(angolo) * vel,
+                    vy: Math.sin(angolo) * vel - 4,
+                    r: 15 + (idx % 3) * 3,
+                    rot: idx * 28,
+                    disc
+                };
+            });
+
+            const angoliShake = [-11, 12, -10, 11, -8, 7, -4, 0];
+
+            // 1. Frame 0-7: Shaking del panariello con bussolotti colorati delle discipline
+            for (let f = 0; f < 8; f++) {
+                octx.fillStyle = '#ffffff';
+                octx.fillRect(0, 0, W, H);
+
+                // Logo in alto
+                if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+                    const lw = 150;
+                    const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
+                    octx.drawImage(logoImg, (W - lw) / 2, 24, lw, Math.min(42, lh));
+                }
+
+                octx.fillStyle = '#e72c63';
+                octx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+                octx.textAlign = 'center';
+                octx.fillText('LA TOMBOLA DEL MEDI • OPEN DAY', W / 2, 92);
+
+                const ang = (angoliShake[f] * Math.PI) / 180;
+                const pw = 230;
+                const ph = 240;
+
+                // Retro panariello
+                octx.save();
+                octx.translate(W / 2, 340);
+                octx.rotate(ang);
+                if (retroImg && retroImg.complete && retroImg.naturalWidth > 0) {
+                    octx.drawImage(retroImg, -pw / 2, -ph / 2, pw, ph);
+                } else {
+                    octx.fillStyle = '#d99b52';
+                    octx.beginPath();
+                    octx.ellipse(0, 15, 95, 95, 0, 0, Math.PI * 2);
+                    octx.fill();
+                }
+                octx.restore();
+
+                // Bussolotti colorati delle discipline che escono
+                particelle.forEach((p, idx) => {
+                    if (idx <= f * 2 + 2) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 1.65;
+                        p.rot += 18;
+                        octx.save();
+                        octx.translate(p.x, p.y);
+                        octx.rotate((p.rot * Math.PI) / 180);
+                        disegnaBussolottoDisciplina(octx, { disciplina: p.disc }, p.r);
+                        octx.restore();
+                    }
+                });
+
+                // Fronte panariello
+                octx.save();
+                octx.translate(W / 2, 340);
+                octx.rotate(ang);
+                if (fronteImg && fronteImg.complete && fronteImg.naturalWidth > 0) {
+                    octx.drawImage(fronteImg, -pw / 2, -ph / 2, pw, ph);
+                }
+                octx.restore();
+
+                octx.fillStyle = '#57534e';
+                octx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 24);
+
+                gif.addFrame(offCanvas, { copy: true, delay: 110 });
+            }
+
+            // 2. Frame 8-12: Uscita del bussolotto e ingrandimento al centro con numero e testi
+            const scaleSteps = [0.65, 0.88, 1.0, 1.0, 1.0];
+            for (let s = 0; s < scaleSteps.length; s++) {
+                const sc = scaleSteps[s];
+                octx.fillStyle = '#ffffff';
+                octx.fillRect(0, 0, W, H);
+
+                if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+                    const lw = 150;
+                    const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
+                    octx.drawImage(logoImg, (W - lw) / 2, 24, lw, Math.min(42, lh));
+                }
+
+                // Bussolotto centrale con numero
+                const cx = W / 2;
+                const cy = s === 0 ? 250 : 205;
+                const rBuss = 76 * sc;
+
+                octx.save();
+                octx.translate(cx, cy);
+                if (bussImg && bussImg.complete && bussImg.naturalWidth > 0) {
+                    octx.drawImage(bussImg, -rBuss, -rBuss, rBuss * 2, rBuss * 2);
+                } else {
+                    octx.beginPath();
+                    octx.arc(0, 0, rBuss, 0, Math.PI * 2);
+                    octx.fillStyle = '#fbcba2';
+                    octx.fill();
+                    octx.beginPath();
+                    octx.arc(0, 0, rBuss * 0.92, 0, Math.PI * 2);
+                    octx.fillStyle = '#df2323';
+                    octx.fill();
+                    octx.beginPath();
+                    octx.arc(0, 0, rBuss * 0.72, 0, Math.PI * 2);
+                    octx.fillStyle = '#fbcba2';
+                    octx.fill();
+                }
+
+                octx.fillStyle = 'rgb(223, 35, 35)';
+                octx.font = `700 ${Math.round(64 * sc)}px "Job Clarendon", Clarendon, Besley, serif`;
+                octx.textAlign = 'center';
+                octx.textBaseline = 'middle';
+                octx.fillText(String(numeroEstratto), 0, 3 * sc);
+                octx.restore();
+
+                // Testi della Smorfia nei frame finali
+                if (s >= 2) {
+                    octx.textBaseline = 'alphabetic';
+                    octx.textAlign = 'center';
+
+                    octx.fillStyle = '#e72c63';
+                    octx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+                    octx.fillText(infoNumero.smorfia.toUpperCase(), W / 2, 315);
+
+                    octx.fillStyle = '#000000';
+                    octx.font = '800 22px "Playfair Display", Georgia, serif';
+                    const righeTitolo = spezzaTestoCanvas(octx, infoNumero.titolo, W - 56);
+                    let yCursor = 348;
+                    righeTitolo.slice(0, 2).forEach((riga) => {
+                        octx.fillText(riga, W / 2, yCursor);
+                        yCursor += 28;
+                    });
+
+                    octx.fillStyle = '#292524';
+                    octx.font = '400 13px "Plus Jakarta Sans", sans-serif';
+                    const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, W - 64);
+                    yCursor += 8;
+                    righeDesc.slice(0, 4).forEach((riga) => {
+                        octx.fillText(riga, W / 2, yCursor);
+                        yCursor += 19;
+                    });
+                }
+
+                octx.textBaseline = 'alphabetic';
+                octx.textAlign = 'center';
+                octx.fillStyle = '#57534e';
+                octx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 22);
+
+                gif.addFrame(offCanvas, { copy: true, delay: s === 4 ? 1800 : 140 });
+            }
+
+            return new Promise((resolve) => {
+                gif.on('finished', (blob) => resolve(blob));
+                gif.render();
+            });
+        }
+
+        async function condividiSuSocial(piattaforma) {
+            if (staGenerandoGif || !lastNumber) return;
+            staGenerandoGif = true;
+
+            const info = getNumeroInfo(lastNumber);
+            const testoCondivisione = `Ho estratto il numero ${lastNumber} (${info.smorfia}) — "${info.titolo}" alla Tombola dell'Open Day dell'ITI "Enrico Medi"! Scopri la scuola: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/`;
+
+            socialShareFeedback.classList.remove('hidden');
+            socialShareFeedback.textContent = 'Creazione della GIF animata in corso...';
+
+            try {
+                const gifBlob = await generaGifEstrazione(lastNumber, info);
+                const fileGif = new File([gifBlob], `tombola-medi-${lastNumber}.gif`, { type: 'image/gif' });
+
+                if (navigator.canShare && navigator.canShare({ files: [fileGif] })) {
+                    socialShareFeedback.textContent = `Apertura condivisione per ${piattaforma}...`;
+                    await navigator.share({
+                        title: `Tombola del Medi - Numero ${lastNumber}`,
+                        text: testoCondivisione,
+                        files: [fileGif]
+                    });
+                    socialShareFeedback.textContent = 'GIF pronta per i tuoi social!';
+                } else {
+                    // Fallback su desktop/browser senza Web Share file: scarica la GIF e apre il social
+                    const urlDownload = URL.createObjectURL(gifBlob);
+                    const a = document.createElement('a');
+                    a.href = urlDownload;
+                    a.download = `tombola-medi-${lastNumber}.gif`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(urlDownload), 4000);
+
+                    if (piattaforma === 'Facebook') {
+                        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://www.itimedi.edu.it/documento/orientaamento-in-entrata/')}&quote=${encodeURIComponent(testoCondivisione)}`;
+                        window.open(fbUrl, '_blank', 'noopener,noreferrer');
+                        socialShareFeedback.textContent = 'GIF scaricata! Caricala nel tuo post su Facebook.';
+                    } else {
+                        socialShareFeedback.textContent = 'GIF scaricata! Caricala subito nelle tue Storie o Post su Instagram.';
+                    }
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    socialShareFeedback.classList.add('hidden');
+                } else {
+                    socialShareFeedback.textContent = 'GIF pronta! Puoi condividerla ora sui tuoi social.';
+                }
+            } finally {
+                staGenerandoGif = false;
+            }
+        }
+
+        btnShareFacebook.addEventListener('click', () => condividiSuSocial('Facebook'));
+        btnShareInstagram.addEventListener('click', () => condividiSuSocial('Instagram'));
+
+        /**
+         * CANVAS BUSSOLOTTI DELLE DISCIPLINE ('buss_disciplina')
+         */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 0, ch = 0;
+        let bussolottiVolanti = [];
+
+        function ridimensionaCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ridimensionaCanvas);
+        ridimensionaCanvas();
+
+        function disegnaBussolottoDisciplina(ctx, item, raggio) {
+            const { img, cfg } = item.disciplina;
+            const diam = raggio * 2;
+
+            if (img && img.complete && img.loadedOk && img.naturalWidth > 0) {
+                ctx.drawImage(img, -raggio, -raggio, diam, diam);
+                return;
+            }
+
+            ctx.beginPath();
+            ctx.arc(0, 0, raggio, 0, Math.PI * 2);
+            ctx.fillStyle = cfg.colore;
+            ctx.fill();
+
+            ctx.lineWidth = Math.max(2, raggio * 0.14);
+            ctx.strokeStyle = cfg.bordo;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(1.5, raggio * 0.08);
+
+            if (cfg.icona === 'chimica') {
+                ctx.beginPath();
+                ctx.moveTo(-raggio * 0.14, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.14, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.14, -raggio * 0.08);
+                ctx.lineTo(raggio * 0.38, raggio * 0.28);
+                ctx.quadraticCurveTo(raggio * 0.42, raggio * 0.38, raggio * 0.28, raggio * 0.38);
+                ctx.lineTo(-raggio * 0.28, raggio * 0.38);
+                ctx.quadraticCurveTo(-raggio * 0.42, raggio * 0.38, -raggio * 0.38, raggio * 0.28);
+                ctx.lineTo(-raggio * 0.14, -raggio * 0.08);
+                ctx.closePath();
+                ctx.stroke();
+            } else if (cfg.icona === 'elett') {
+                ctx.beginPath();
+                ctx.moveTo(-raggio * 0.38, -raggio * 0.05);
+                ctx.lineTo(0, -raggio * 0.36);
+                ctx.lineTo(raggio * 0.38, -raggio * 0.05);
+                ctx.stroke();
+                ctx.strokeRect(-raggio * 0.14, -raggio * 0.04, raggio * 0.28, raggio * 0.42);
+            } else if (cfg.icona === 'grafica') {
+                ctx.strokeRect(-raggio * 0.38, -raggio * 0.2, raggio * 0.76, raggio * 0.46);
+                ctx.beginPath();
+                ctx.arc(0, raggio * 0.03, raggio * 0.16, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                ctx.strokeRect(-raggio * 0.34, -raggio * 0.34, raggio * 0.68, raggio * 0.4);
+                ctx.strokeRect(-raggio * 0.36, raggio * 0.16, raggio * 0.72, raggio * 0.18);
+            }
+        }
+
+        function emettiBussolottiDiscipline(quantita = 4) {
+            if (statoApp === 'ESTRATTO') return;
+            const rect = panarielloBtn.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height * 0.22;
+
+            for (let i = 0; i < quantita; i++) {
+                const disciplina = immaginiDiscipline[Math.floor(Math.random() * immaginiDiscipline.length)];
+                const angolo = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+                const velocita = Math.random() * 5.2 + 3.2;
+
+                bussolottiVolanti.push({
+                    x: originX + (Math.random() - 0.5) * 44,
+                    y: originY + (Math.random() - 0.5) * 16,
+                    vx: Math.cos(angolo) * velocita,
+                    vy: Math.sin(angolo) * velocita - 2.6,
+                    raggio: Math.random() * 9 + 16,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 8,
+                    disciplina,
+                    life: 1,
+                    decay: Math.random() * 0.011 + 0.008
+                });
+            }
+        }
+
+        function animaCanvas() {
+            ctx.clearRect(0, 0, cw, ch);
+
+            for (let i = bussolottiVolanti.length - 1; i >= 0; i--) {
+                const b = bussolottiVolanti[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                b.vy += 0.17;
+                b.vx *= 0.985;
+                b.rot += b.vRot;
+                b.life -= b.decay;
+
+                if (b.life <= 0 || b.y > ch + 60) {
+                    bussolottiVolanti.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate((b.rot * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.2));
+                disegnaBussolottoDisciplina(ctx, b, b.raggio);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animaCanvas);
+        }
+
+        window.onload = function () {
+            animaCanvas();
+        };
+    </script>
+</body>
+</html>

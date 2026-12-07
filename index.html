@@ -118,6 +118,20 @@
         .card-visible {
             animation: revealCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Animazione comparsa graduale per i testi sotto il numero estratto */
+        @keyframes fadeUpText {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .text-reveal {
+            opacity: 0;
+            animation: fadeUpText 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .text-reveal-delay-1 { animation-delay: 0.08s; }
+        .text-reveal-delay-2 { animation-delay: 0.18s; }
+        .text-reveal-delay-3 { animation-delay: 0.28s; }
+        .text-reveal-delay-4 { animation-delay: 0.38s; }
     </style>
 </head>
 <body class="flex flex-col items-center justify-between antialiased">
@@ -176,6 +190,28 @@
                             onerror="this.style.display='none'"
                         />
 
+                        <!-- Bussolotto che emerge dall'interno del panariello (tra retro z-10 e fronte z-20) -->
+                        <div
+                            id="bussolotto-emergente"
+                            class="hidden pointer-events-none select-none absolute bottom-[52%] left-1/2 -translate-x-1/2 z-[15] w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center"
+                        >
+                            <img
+                                src="buss.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="w-full h-full object-contain"
+                                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                            />
+                            <svg viewBox="0 0 200 200" class="hidden w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="100" cy="100" r="98" fill="#fbcba2"/>
+                                <circle cx="100" cy="100" r="91" fill="#df2323"/>
+                                <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
+                            </svg>
+                            <span id="numero-emergente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-3xl sm:text-4xl leading-none tracking-tight">
+                                --
+                            </span>
+                        </div>
+
                         <!-- Fronte panariello originale -->
                         <img
                             id="panariello-fronte-img"
@@ -188,10 +224,10 @@
                 </button>
             </div>
 
-            <!-- FASE B: RISULTATO FINALE PULITO (COMPARE QUANDO TUTTO IL RESTO SCOMPARE) -->
+            <!-- FASE B: RISULTATO FINALE PULITO -->
             <section id="scheda-risultato" class="hidden w-full max-w-lg flex flex-col items-center text-center px-2">
-                <!-- Bussolotto 'buss.svg' con numero in rosso RGB e font Job Clarendon Bold -->
-                <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center mb-4 select-none">
+                <!-- Bussolotto 'buss.svg' ingrandito al centro -->
+                <div id="buss-finale-box" class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center mb-3 select-none">
                     <img
                         id="buss-img"
                         src="buss.svg"
@@ -209,13 +245,27 @@
                     </span>
                 </div>
 
-                <!-- Titolo e descrizione puliti senza bordi -->
+                <!-- 1. Nome tradizionale della Smorfia Napoletana -->
+                <p id="nome-smorfia-napoletana" class="text-magentaInvito font-extrabold uppercase tracking-wider text-xs sm:text-sm mb-1">
+                    Nome Smorfia
+                </p>
+
+                <!-- 2. Titolo scelto per il numero -->
                 <h2 id="titolo-smorfia" class="font-serif text-2xl sm:text-3xl font-extrabold text-black leading-tight mb-2">
                     Titolo del Numero
                 </h2>
 
-                <p id="descrizione-smorfia" class="text-stone-800 text-sm sm:text-base leading-relaxed mb-6 max-w-md">
+                <!-- 3. Sottotitolo / Descrizione degli studenti -->
+                <p id="descrizione-smorfia" class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4 max-w-md">
                     Descrizione del numero estratto...
+                </p>
+
+                <!-- 4. Testo generico comune con ringraziamenti e link Open Day -->
+                <p id="testo-generico-comune" class="text-stone-600 font-medium text-xs sm:text-sm leading-relaxed mb-6 max-w-md">
+                    Grazie per aver giocato con noi all'Open Day dell'ITI "Enrico Medi"! Scopri i nostri 4 indirizzi, i laboratori e le date dei mini-stage nella sezione
+                    <a href="https://www.itimedi.edu.it/documento/orientaamento-in-entrata/" target="_blank" rel="noopener noreferrer" class="text-magentaInvito font-bold underline">
+                        Orientamento in entrata
+                    </a>.
                 </p>
 
                 <button id="btn-estrai-altro" type="button" class="bg-black text-white font-semibold text-sm py-3 px-7 rounded-xl cursor-pointer active:scale-95 transition">
@@ -239,115 +289,158 @@
     <script>
         /**
          * DATABASE "TOMBOLA DEL MEDI" (Numeri da 1 a 90)
+         * Struttura separata: smorfia (nome tradizionale), titolo (titolo Medi), descrizione (sottotitolo)
          */
         const TOMBOLA_DATA = {
             1: {
-                titolo: "L'Italia — Il Primo Giorno al Medi",
-                descrizione: "L'emozione del primo suono della campanella, nuovi compagni di banco e l'inizio di un percorso creativo che ti accompagnerà per cinque anni!"
+                smorfia: "L'Italia",
+                titolo: "Il tuo primo giorno che cambia tutto!",
+                descrizione: "Immagina il primo suono della campanella al Medi: il cuore batte forte, incroci nuovi sguardi e capisci subito che stai per iniziare un'avventura strepitosa!"
             },
             2: {
-                titolo: "'A Piccerella — La Matita Appena Temperata",
-                descrizione: "Ogni grande progetto grafico o scientifico nasce da un primo tratto leggero su un foglio nuovo di zecca."
+                smorfia: "'A piccerella",
+                titolo: "Due anni per scoprire chi sei",
+                descrizione: "Hai pescato il numero del nostro biennio comune: due anni pieni di scoperte e mini-stage pomeridiani per capire quale laboratorio fa battere davvero il tuo cuore!"
             },
             3: {
-                titolo: "'A Jatta — La Curiosità nei Laboratori",
-                descrizione: "Curiosa, agile e sempre attenta: proprio come i nostri studenti quando esplorano i software di grafica e le attrezzature multimediali."
+                smorfia: "'A jatta",
+                titolo: "Tre anni da vera star del triennio!",
+                descrizione: "Dal terzo al quinto anno entri nel vivo della tua specializzazione: niente più spettatori, qui metti le mani in pasta tra codice, provette, circuiti e progetti reali!"
             },
             4: {
-                titolo: "'O Puorco — Lo Zaino Pieno a Dicembre",
-                descrizione: "Tra libri, album da disegno, tablet e merenda natalizia, a fine quadrimestre lo zaino pesa come la slitta di Babbo Natale!"
+                smorfia: "'O puorco",
+                titolo: "Quattro strade per il tuo talento!",
+                descrizione: "Chimica e biotecnologie, Elettronica ed elettrotecnica, Grafica e comunicazione, Informatica e telecomunicazioni: quattro super poteri tra cui scegliere il tuo futuro!"
             },
             5: {
-                titolo: "'A Mano — Il Lavoro di Squadra",
-                descrizione: "Al Medi nessuno resta indietro: progetti di gruppo, tutoraggio tra pari e collaborazione trasformano ogni sfida in un successo condiviso."
+                smorfia: "'A mano",
+                titolo: "Cinque anni mano nella mano",
+                descrizione: "Dammi il cinque! Al Medi non cammini mai senza sostegno: per cinque anni hai compagni, tutor e docenti pronti a tifare per te fino al diploma."
             },
             7: {
-                titolo: "'O Vaso — La Creatività che Sboccia",
-                descrizione: "Un numero magico! Nei laboratori del Medi ogni idea viene coltivata con cura fino a trasformarsi in un progetto originale."
+                smorfia: "'O vaso",
+                titolo: "Qui le tue idee mettono radici",
+                descrizione: "Hai presente quando hai un'idea pazzesca in testa? Portala al Medi: qui trova il terreno perfetto per crescere e lasciare tutti a bocca aperta!"
             },
             8: {
-                titolo: "'A Maronna — Il Miracolo del Salvataggio Automatico",
-                descrizione: "Quando salta la luce in laboratorio ma il file era stato salvato un secondo prima: pura gioia natalizia!"
+                smorfia: "'A Maronna",
+                titolo: "Il miracolo del salvataggio automatico!",
+                descrizione: "Manca un minuto alla consegna, va via la corrente e... il file si è salvato un secondo prima! Ecco la pura emozione della vita di laboratorio!"
             },
             10: {
-                titolo: "'E Fasule — La Ricreazione Sacra",
-                descrizione: "Tra una tavola grafica e una lezione interattiva, la pausa merenda è il momento migliore per ricaricare le energie e fare amicizia."
+                smorfia: "'E fasule",
+                titolo: "La ricreazione è sacra!",
+                descrizione: "Suona la campanella di metà mattina: corridoi in festa, merende condivise e risate che ti ricaricano meglio di una batteria al litio!"
             },
             12: {
-                titolo: "'E Surdate — La Classe Unita in Gita",
-                descrizione: "Tutti in fila per l'appello prima della partenza per le uscite didattiche e i viaggi d'istruzione più belli dell'anno!"
+                smorfia: "'E surdate",
+                titolo: "Tutti in fila per la gita!",
+                descrizione: "L'appello davanti al pullman all'alba, gli zaini pieni di snack e l'entusiasmo alle stelle: preparati a partire con la tua classe!"
             },
             13: {
-                titolo: "Sant'Antonio — La Fortuna dell'Open Day",
-                descrizione: "Il numero portafortuna per eccellenza! Se hai pescato il 13 oggi, il tuo futuro scolastico parte già sotto una buona stella."
+                smorfia: "Sant'Antonio",
+                titolo: "Che fortuna sfacciata oggi!",
+                descrizione: "Hai pescato il numero portafortuna per eccellenza della Smorfia: segno chiarissimo che il tuo futuro al Medi parte già sotto una stella brillantissima!"
             },
             16: {
-                titolo: "'O Culo — L'Interrogazione Saltata per la Campanella",
-                descrizione: "Mancava solo un nome sul registro elettronico e suona la campanella dell'ultima ora: il vero spirito delle feste!"
+                smorfia: "'O culo",
+                titolo: "La campanella ti ha salvato!",
+                descrizione: "Il prof sta per chiamare proprio il tuo cognome e... driiin! Suona la campanella! Ammettilo, questa sì che è fortuna vera!"
             },
             17: {
-                titolo: "'A Disgrazia — Il File Senza Nome (Senza titolo_final_2_vero.psd)",
-                descrizione: "L'incubo di ogni grafico! Al Medi impariamo subito l'ordine digitale e la regola d'oro: Ctrl+S ogni due minuti!"
+                smorfia: "'A disgrazia",
+                titolo: "Il file \"Definitivo_2_Vero\"",
+                descrizione: "Mai più panico da file perso! Al Medi impari subito il segreto dei veri pro: ordine digitale e Ctrl+S ogni due minuti!"
             },
             21: {
-                titolo: "'A Femmena Annura — La Carta Bianca",
-                descrizione: "Nessuna paura del foglio vuoto: con matite, tavolette grafiche e fantasia, al Medi diamo forma e colore a ogni idea."
+                smorfia: "'A femmena annura",
+                titolo: "Niente paura del foglio bianco!",
+                descrizione: "Partire da zero ti spaventa? Qui hai strumenti spaziali e docenti al tuo fianco per trasformare anche una pagina vuota in un capolavoro!"
             },
             22: {
-                titolo: "'E Pazze — I Prof a Fine Quadrimestre",
-                descrizione: "Tra progetti natalizi, laboratori aperti e preparativi per l'Open Day, i nostri docenti hanno una passione davvero contagiosa!"
+                smorfia: "'E pazze",
+                titolo: "Un pizzico di geniale follia!",
+                descrizione: "Tutte le invenzioni più belle all'inizio sembravano un po' folli: nei nostri laboratori hai finalmente il posto giusto per provarle!"
             },
             25: {
-                titolo: "Natale — La Magia delle Feste al Medi",
-                descrizione: "Luci calde, grafiche augurali disegnate dagli studenti e spirito di comunità: il 25 dicembre porta allegria in tutte le nostre aule!"
+                smorfia: "Natale",
+                titolo: "La magia dello stare insieme!",
+                descrizione: "Al Medi non serve aspettare il 25 dicembre per sentire calore, accoglienza e spirito di squadra: qui è festa tutto l'anno!"
             },
             27: {
-                titolo: "'O Cantero — La Corsa al Bagno al Cambio d'Ora",
-                descrizione: "Quei cinque minuti preziosi tra una lezione e l'altra in cui i corridoi si animano di chiacchiere e sorrisi."
+                smorfia: "'O cantero",
+                titolo: "Lo sprint del cambio d'ora!",
+                descrizione: "Cinque minuti cronometrati tra una lezione e l'altra per sgranchirsi le gambe, scambiare due chiacchiere e ripartire alla grande!"
+            },
+            30: {
+                smorfia: "'E ppalle d''o tenente",
+                titolo: "Trenta laboratori sempre accesi per te!",
+                descrizione: "Hai letto bene: trenta laboratori reali tra chimica, biotecnologie, automazione, informatica e multimedia! Qui la teoria prende vita nelle tue mani!"
+            },
+            32: {
+                smorfia: "'O capitone",
+                titolo: "Trentadue ore settimanali tutte da vivere!",
+                descrizione: "Trentadue ore a settimana dosate alla perfezione tra aula e laboratorio: impari tantissimo e hai ancora tutto il tempo per le tue passioni!"
             },
             33: {
-                titolo: "L'Anni 'e Cristo — L'Equilibrio Perfetto",
-                descrizione: "Armonia ideale tra teoria e pratica laboratoriale: il segreto per imparare divertendosi e costruire competenze solide."
+                smorfia: "L'anni 'e Cristo",
+                titolo: "L'equilibrio perfetto!",
+                descrizione: "Mente e mani, studio e pratica: la formula segreta del Medi per prepararti sia all'università che al mondo del lavoro!"
             },
             44: {
-                titolo: "'E Ccancelle — Il Cancello alle 8:01",
-                descrizione: "Lo sprint olimpico dell'ultimo minuto per entrare prima che suoni la seconda campanella!"
+                smorfia: "'E ccancelle",
+                titolo: "Lo scatto olimpico delle 8:01!",
+                descrizione: "Quel brivido sportivo quando acceleri il passo per varcare il cancello un secondo prima della seconda campanella!"
             },
             47: {
-                titolo: "'O Muorto — Il Compagno alla Prima Ora",
-                descrizione: "Ore 8:00 del mattino: qualcuno ha ancora gli occhi assonnati, ma basta entrare nei nostri laboratori per svegliarsi subito!"
+                smorfia: "'O muorto",
+                titolo: "Modalità risparmio energetico alle 8:00!",
+                descrizione: "Alla prima ora hai ancora gli occhi socchiusi? Tranquillo, basta entrare in laboratorio per ricaricarti al 100% in due minuti!"
             },
             48: {
-                titolo: "'O Muorto che Parla — L'Interrogazione a Sorpresa",
-                descrizione: "Quando si apre il registro e scende il silenzio in aula... ma con il metodo di studio del Medi non ti fai mai cogliere impreparato!"
+                smorfia: "'O muorto che parla",
+                titolo: "Sorpresa, si interroga!",
+                descrizione: "Si apre il registro e scende il silenzio... ma con il metodo del Medi hai sempre la risposta giusta sulla punta della lingua!"
             },
             54: {
-                titolo: "'O Cappiello — Il Diploma in Testa",
-                descrizione: "Cinque anni volano tra progetti reali, PCTO e amicizie indimenticabili, fino al traguardo del diploma!"
+                smorfia: "'O cappiello",
+                titolo: "Giù il cappello davanti al tuo futuro!",
+                descrizione: "Cinque anni volano in un lampo fino al giorno del diploma, quando lancerai il cappello in aria con il sorriso più grande della tua vita!"
             },
             60: {
-                titolo: "Se Lamenta — La Stampante Senza Toner",
-                descrizione: "Devi stampare la locandina dell'evento e finisce proprio il ciano! Meno male che nei nostri laboratori c'è sempre chi risolve."
+                smorfia: "Se lamenta",
+                titolo: "Manca proprio l'ultimo pezzo!",
+                descrizione: "Stai per finire il progetto e sparisce proprio l'ultimo componente! Niente panico: nei nostri laboratori c'è sempre chi ti dà una mano!"
             },
             68: {
-                titolo: "'A Zuppa Cotta — La Mensa e le Feste d'Istituto",
-                descrizione: "Convivialità, dolci natalizi e momenti di festa condivisi tra studenti, famiglie e docenti."
+                smorfia: "'A zuppa cotta",
+                titolo: "Dolcezza e feste di classe!",
+                descrizione: "Torte fatte in casa, brindisi analcolici e risate in aula: al Medi ogni occasione è buona per festeggiare insieme!"
             },
             71: {
-                titolo: "L'Omm 'e Merda — Il Wi-Fi che Cade sul Più Bello",
-                descrizione: "Stavi caricando l'elaborato definitivo e la rete fa i capricci! Un grande classico che affrontiamo sempre con il sorriso."
+                smorfia: "L'omm 'e merda",
+                titolo: "Quando cade il Wi-Fi sul più bello!",
+                descrizione: "Stavi caricando il capolavoro finale a dieci secondi dalla scadenza e la rete fa ciao ciao! Meno male che sappiamo sempre come cavarcela!"
             },
             77: {
-                titolo: "'E Diavulille — Le Scadenze dei Progetti",
-                descrizione: "Ultima ora prima della consegna: musica nelle cuffie, creatività a mille e sprint finale di gruppo per consegnare un capolavoro!"
+                smorfia: "'E diavulille",
+                titolo: "Che energia pazzesca in classe!",
+                descrizione: "Vivaci, brillanti e sempre sul pezzo: al Medi l'entusiasmo è contagioso fin dal primo minuto!"
+            },
+            84: {
+                smorfia: "'A cchiesa",
+                titolo: "Via Buongiovanni 84 — Il cuore pulsante del Medi!",
+                descrizione: "Segnati questo numero civico a San Giorgio a Cremano: è l'indirizzo di una scuola aperta, accogliente e pronta a diventare la tua seconda casa!"
             },
             88: {
-                titolo: "'E Casecavalle — La Merenda Natalizia",
-                descrizione: "Tradizione, sapori genuini e allegria: durante le feste al Medi non mancano mai occasioni per stare insieme."
+                smorfia: "'E casecavalle",
+                titolo: "Tradizione e intelligenza artificiale!",
+                descrizione: "Radici ben salde nella nostra cultura e sguardo puntato sull'IA e sulle tecnologie più avanzate: un mix irresistibile!"
             },
             90: {
-                titolo: "'A Paura — L'Esame di Stato (ma senza ansia!)",
-                descrizione: "Il re della Tombola! Nessuna paura per il futuro o per la maturità: al Medi costruisci giorno dopo giorno le basi per affrontare tutto da protagonista."
+                smorfia: "'A paura",
+                titolo: "Paura di scegliere? Zero!",
+                descrizione: "Hai pescato il re della Tombola! Cambiare scuola fa battere il cuore, ma al Medi trovi accoglienza, amici e strumenti per brillare senza alcuna paura!"
             }
         };
 
@@ -356,29 +449,15 @@
                 return TOMBOLA_DATA[num];
             }
             return {
-                titolo: `Numero ${num} — La Smorfia del Medi`,
-                descrizione: `Un numero fortunato estratto dal panariello dell'Open Day! Vieni a scoprire i laboratori, le discipline e l'accoglienza dell'Istituto "Enrico Medi".`
+                smorfia: `Numero ${num}`,
+                titolo: "Un numero fortunato per il tuo futuro!",
+                descrizione: "Un numero estratto dal panariello dell'Open Day! Vieni a scoprire i laboratori, i quattro indirizzi e l'accoglienza dell'ITI \"Enrico Medi\"."
             };
         }
 
         // Bussolotti colorati delle discipline ('buss_disciplina')
-        const BUSS_DISCIPLINE_CONFIG = [
-            { src: 'buss_chimica.svg', colore: '#1aa896', bordo: '#fbcba2', icona: 'chimica' },
-            { src: 'buss_elett.svg', colore: '#2183c8', bordo: '#fbcba2', icona: 'elett' },
-            { src: 'buss_grafica.svg', colore: '#e42569', bordo: '#fbcba2', icona: 'grafica' },
-            { src: 'buss_inf.svg', colore: '#eb6524', bordo: '#fbcba2', icona: 'inf' }
-        ];
-
-        const immaginiDiscipline = BUSS_DISCIPLINE_CONFIG.map((cfg) => {
-            const img = new Image();
-            img.loadedOk = false;
-            img.onload = () => { img.loadedOk = true; };
-            img.onerror = () => { img.loadedOk = false; };
-            img.src = cfg.src;
-            return { img, cfg };
-        });
-
-        // Stati: 'PRONTO' | 'MESCOLAMENTO' | 'SCIA_FINALE' | 'ESTRATTO'
+// ... existing code ... -->
+        // Stati: 'PRONTO' | 'MESCOLAMENTO' | 'SCIA_FINALE' | 'USCITA_NUMERO' | 'ESTRATTO'
         let statoApp = 'PRONTO';
         let energia = 0;
         let lastNumber = null;
@@ -388,65 +467,25 @@
         let autoTapInterval = null;
         let sciaInterval = null;
         let estrazioneTimer = null;
+        let uscitaTimer = null;
 
         // Riferimenti DOM
         const faseEstrazione = document.getElementById('fase-estrazione');
+        const invitoBox = document.getElementById('invito-box');
         const invitoTitolo = document.getElementById('invito-titolo');
         const btnAttivaSensori = document.getElementById('btn-attiva-sensori');
 
         const panarielloBtn = document.getElementById('panariello-btn');
         const panarielloVisual = document.getElementById('panariello-visual');
+        const panarielloRetroImg = document.getElementById('panariello-retro-img');
+        const panarielloFronteImg = document.getElementById('panariello-fronte-img');
+        const bussolottoEmergente = document.getElementById('bussolotto-emergente');
+        const numeroEmergente = document.getElementById('numero-emergente');
 
         const schedaRisultato = document.getElementById('scheda-risultato');
+        const bussFinaleBox = document.getElementById('buss-finale-box');
         const numeroCorrente = document.getElementById('numero-corrente');
-        const titoloSmorfia = document.getElementById('titolo-smorfia');
-        const descrizioneSmorfia = document.getElementById('descrizione-smorfia');
-        const btnEstraiAltro = document.getElementById('btn-estrai-altro');
-
-        const richiedePermessoIOS = (
-            typeof DeviceMotionEvent !== 'undefined' &&
-            typeof DeviceMotionEvent.requestPermission === 'function'
-        );
-
-        // Pulsante "Attiva i sensori": sblocca iOS o attiva/avvia su Android e desktop
-        btnAttivaSensori.addEventListener('click', async () => {
-            if (richiedePermessoIOS) {
-                try {
-                    const risposta = await DeviceMotionEvent.requestPermission();
-                    if (risposta === 'granted') {
-                        attivaAscoltoSensori();
-                        btnAttivaSensori.classList.add('hidden');
-                        invitoTitolo.textContent = "Scuoti lo smartphone";
-                        impulsoPanariello(20, null, true);
-                    } else {
-                        btnAttivaSensori.classList.add('hidden');
-                        avviaMescolamentoAutomatico();
-                    }
-                } catch (err) {
-                    btnAttivaSensori.classList.add('hidden');
-                    avviaMescolamentoAutomatico();
-                }
-            } else {
-                attivaAscoltoSensori();
-                btnAttivaSensori.classList.add('hidden');
-                invitoTitolo.textContent = "Scuoti lo smartphone";
-                impulsoPanariello(20, null, true);
-            }
-        });
-
-        function attivaAscoltoSensori() {
-            if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
-                window.addEventListener('devicemotion', gestisciMovimentoDispositivo, { passive: true });
-            }
-            if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
-                window.addEventListener('deviceorientation', gestisciOrientamentoDispositivo, { passive: true });
-            }
-        }
-
-        if (!richiedePermessoIOS) {
-            attivaAscoltoSensori();
-        }
-
+        const nomeSmorfiaNapoletana = document.getElementById('nome-smorfia-napoletana');
         let lastAcc = { x: null, y: null, z: null };
         const SOGLIA_SCUOTIMENTO = 8.5;
 
@@ -458,7 +497,7 @@
             const ay = acc.y ?? 0;
             const az = acc.z ?? 0;
 
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
 
             if (lastAcc.x !== null) {
                 const deltaX = Math.abs(ax - lastAcc.x);
@@ -483,7 +522,7 @@
         let lastOri = { beta: null, gamma: null };
         function gestisciOrientamentoDispositivo(event) {
             if (event.beta === null || event.gamma === null) return;
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
 
             if (lastOri.beta !== null && lastOri.gamma !== null) {
                 const dBeta = Math.abs(event.beta - lastOri.beta);
@@ -502,46 +541,19 @@
         }
 
         function impulsoPanariello(incrementoEnergia, direzioneX = null, conBussolotti = true) {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
             statoApp = 'MESCOLAMENTO';
 
             energia = Math.min(100, energia + incrementoEnergia);
             invitoTitolo.textContent = "Continua a scuotere...";
-
-            const angolo = direzioneX !== null
-                ? Math.max(-13, Math.min(13, direzioneX * 1.4))
-                : (Math.random() > 0.5 ? 10 : -10);
-            const offsetY = -Math.min(10, incrementoEnergia * 0.45);
-
-            panarielloVisual.style.transition = 'transform 0.14s ease-out';
-            panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
-
-            clearTimeout(panarielloVisual._resetTimer);
-            panarielloVisual._resetTimer = setTimeout(() => {
-                if (statoApp !== 'ESTRATTO') {
-                    panarielloVisual.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
-                    panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
-                }
-            }, 150);
-
-            if (conBussolotti) {
-                const quantita = energia >= 80 ? 4 : 2;
-                emettiBussolottiDiscipline(quantita);
-            }
-
-            const now = performance.now();
-            if ('vibrate' in navigator && now - lastVibrateTime > 130) {
-                lastVibrateTime = now;
-                try { navigator.vibrate(25); } catch (e) {}
-            }
-
+// ... existing code ... -->
             if (energia >= 100) {
                 avviaSciaFinalePrimaDiEstrarre();
             }
         }
 
         function avviaSciaFinalePrimaDiEstrarre() {
-            if (statoApp === 'SCIA_FINALE' || statoApp === 'ESTRATTO') return;
+            if (statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
             statoApp = 'SCIA_FINALE';
 
             clearInterval(autoTapInterval);
@@ -565,36 +577,17 @@
                 sciaInterval = null;
                 panarielloVisual.style.transition = 'transform 0.25s ease-out';
                 panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
-                completaEstrazione();
-            }, 1350);
+                animaUscitaBussolottoDalPanariello();
+            }, 1250);
         }
 
         function avviaControlloInerzia() {
-            clearInterval(decayInterval);
-            decayInterval = setInterval(() => {
-                if (statoApp === 'MESCOLAMENTO' && energia > 0 && !autoTapInterval) {
-                    const now = performance.now();
-                    if (now - lastShakeTime > 420) {
-                        if (energia >= 35) {
-                            avviaSciaFinalePrimaDiEstrarre();
-                        } else {
-                            energia = Math.max(0, energia - 4);
-                            if (energia === 0) {
-                                statoApp = 'PRONTO';
-                                invitoTitolo.textContent = "Scuoti lo smartphone";
-                            }
-                        }
-                    }
-                }
-            }, 140);
-        }
-        avviaControlloInerzia();
-
+// ... existing code ... -->
         function avviaMescolamentoAutomatico() {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || autoTapInterval) return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || autoTapInterval) return;
 
             autoTapInterval = setInterval(() => {
-                if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') {
+                if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') {
                     clearInterval(autoTapInterval);
                     autoTapInterval = null;
                     return;
@@ -604,7 +597,7 @@
         }
 
         panarielloBtn.addEventListener('click', () => {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE') return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
             avviaMescolamentoAutomatico();
         });
 
@@ -618,45 +611,113 @@
         }
 
         /**
-         * Al termine dell'animazione scompare tutto (invito + panariello + bussolotti volanti)
-         * e resta solo il risultato finale estratto
+         * FASE INTERMEDIA: Il numero estratto esce dall'interno del panariello,
+         * si alza, mentre il panariello sfuma via, poi si ingrandisce al centro
+         * e infine lascia spazio ai testi della Smorfia.
          */
-        function completaEstrazione() {
-            if (statoApp === 'ESTRATTO') return;
-            statoApp = 'ESTRATTO';
+        function animaUscitaBussolottoDalPanariello() {
+            if (statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
+            statoApp = 'USCITA_NUMERO';
 
             clearInterval(autoTapInterval);
             autoTapInterval = null;
             clearInterval(sciaInterval);
             sciaInterval = null;
 
+            const numeroEstratto = estraiNumeroCasuale();
+            numeroEmergente.textContent = numeroEstratto;
+
+            // 1. Prepara il bussolotto dentro l'imboccatura del panariello
+            bussolottoEmergente.style.transition = 'none';
+            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.55) rotate(-14deg)';
+            bussolottoEmergente.style.opacity = '0';
+            bussolottoEmergente.classList.remove('hidden');
+
+            // Sfuma l'invito in alto
+            invitoBox.style.transition = 'opacity 0.3s ease';
+            invitoBox.style.opacity = '0';
+
+            // 2. Il bussolotto salta fuori dall'imboccatura verso l'alto
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    bussolottoEmergente.style.transition = 'transform 0.55s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease';
+                    bussolottoEmergente.style.opacity = '1';
+                    bussolottoEmergente.style.transform = 'translate(-50%, -155px) scale(1.15) rotate(6deg)';
+                });
+            });
+
+            // 3. Il panariello sfuma via e il bussolotto si ingrandisce al centro dello schermo
+            clearTimeout(uscitaTimer);
+            uscitaTimer = setTimeout(() => {
+                bussolottoEmergente.style.zIndex = '40';
+                panarielloRetroImg.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                panarielloFronteImg.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                panarielloRetroImg.style.opacity = '0';
+                panarielloFronteImg.style.opacity = '0';
+                panarielloRetroImg.style.transform = 'translateY(24px) scale(0.94)';
+                panarielloFronteImg.style.transform = 'translateY(24px) scale(0.94)';
+
+                bussolottoEmergente.style.transition = 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+                bussolottoEmergente.style.transform = 'translate(-50%, -125px) scale(1.6) rotate(0deg)';
+
+                // 4. Mostra la scheda finale con il numero ingrandito al centro e comparsa graduale dei testi
+                uscitaTimer = setTimeout(() => {
+                    completaEstrazione(numeroEstratto);
+                }, 520);
+            }, 540);
+        }
+
+        /**
+         * Mostra il numero ingrandito al centro e fa comparire in sequenza:
+         * 1. Nome della Smorfia napoletana
+         * 2. Titolo
+         * 3. Sottotitolo
+         * 4. Testo generico comune
+         */
+        function completaEstrazione(numeroEstratto) {
+            if (statoApp === 'ESTRATTO') return;
+            statoApp = 'ESTRATTO';
+
             if ('vibrate' in navigator) {
                 try { navigator.vibrate([45, 50, 80]); } catch (e) {}
             }
 
-            const numeroEstratto = estraiNumeroCasuale();
-
-            // Scompare tutto l'invito e il panariello
+            // Nasconde definitivamente la fase panariello e pulisce il canvas
             faseEstrazione.classList.add('hidden');
+            bussolottoEmergente.classList.add('hidden');
             bussolottiVolanti = [];
             ctx.clearRect(0, 0, cw, ch);
 
-            // Mostra solo il bussolotto 'buss.svg' con il numero e i testi della smorfia
+            // Popola numero e testi
             numeroCorrente.textContent = numeroEstratto;
             const info = getNumeroInfo(numeroEstratto);
+            nomeSmorfiaNapoletana.textContent = info.smorfia;
             titoloSmorfia.textContent = info.titolo;
             descrizioneSmorfia.textContent = info.descrizione;
 
+            // Resetta e riattiva l'animazione sequenziale dei testi
+            [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, btnEstraiAltro].forEach((el) => {
+                el.classList.remove('text-reveal', 'text-reveal-delay-1', 'text-reveal-delay-2', 'text-reveal-delay-3', 'text-reveal-delay-4');
+                void el.offsetWidth;
+            });
+
+            nomeSmorfiaNapoletana.classList.add('text-reveal', 'text-reveal-delay-1');
+            titoloSmorfia.classList.add('text-reveal', 'text-reveal-delay-2');
+            descrizioneSmorfia.classList.add('text-reveal', 'text-reveal-delay-3');
+            testoGenericoComune.classList.add('text-reveal', 'text-reveal-delay-4');
+            btnEstraiAltro.classList.add('text-reveal', 'text-reveal-delay-4');
+
             schedaRisultato.classList.remove('hidden');
-            schedaRisultato.classList.add('card-visible');
         }
 
         function resetEstrazione() {
             clearInterval(sciaInterval);
             clearTimeout(estrazioneTimer);
+            clearTimeout(uscitaTimer);
             clearInterval(autoTapInterval);
             sciaInterval = null;
             estrazioneTimer = null;
+            uscitaTimer = null;
             autoTapInterval = null;
 
             statoApp = 'PRONTO';
@@ -665,7 +726,18 @@
             ctx.clearRect(0, 0, cw, ch);
 
             schedaRisultato.classList.add('hidden');
-            schedaRisultato.classList.remove('card-visible');
+
+            // Ripristina panariello, invito e bussolotto emergente
+            bussolottoEmergente.classList.add('hidden');
+            bussolottoEmergente.style.zIndex = '15';
+            invitoBox.style.transition = 'none';
+            invitoBox.style.opacity = '1';
+            panarielloRetroImg.style.transition = 'none';
+            panarielloFronteImg.style.transition = 'none';
+            panarielloRetroImg.style.opacity = '1';
+            panarielloFronteImg.style.opacity = '1';
+            panarielloRetroImg.style.transform = 'none';
+            panarielloFronteImg.style.transform = 'none';
 
             invitoTitolo.textContent = "Scuoti lo smartphone";
             btnAttivaSensori.classList.remove('hidden');
@@ -673,132 +745,4 @@
         }
 
         btnEstraiAltro.addEventListener('click', resetEstrazione);
-
-        /**
-         * CANVAS BUSSOLOTTI DELLE DISCIPLINE ('buss_disciplina')
-         */
-        const canvas = document.getElementById('fx-canvas');
-        const ctx = canvas.getContext('2d');
-        let cw = 0, ch = 0;
-        let bussolottiVolanti = [];
-
-        function ridimensionaCanvas() {
-            cw = canvas.width = window.innerWidth;
-            ch = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', ridimensionaCanvas);
-        ridimensionaCanvas();
-
-        function disegnaBussolottoDisciplina(ctx, item, raggio) {
-            const { img, cfg } = item.disciplina;
-            const diam = raggio * 2;
-
-            if (img && img.complete && img.loadedOk && img.naturalWidth > 0) {
-                ctx.drawImage(img, -raggio, -raggio, diam, diam);
-                return;
-            }
-
-            ctx.beginPath();
-            ctx.arc(0, 0, raggio, 0, Math.PI * 2);
-            ctx.fillStyle = cfg.colore;
-            ctx.fill();
-
-            ctx.lineWidth = Math.max(2, raggio * 0.14);
-            ctx.strokeStyle = cfg.bordo;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = Math.max(1.5, raggio * 0.08);
-
-            if (cfg.icona === 'chimica') {
-                ctx.beginPath();
-                ctx.moveTo(-raggio * 0.14, -raggio * 0.36);
-                ctx.lineTo(raggio * 0.14, -raggio * 0.36);
-                ctx.lineTo(raggio * 0.14, -raggio * 0.08);
-                ctx.lineTo(raggio * 0.38, raggio * 0.28);
-                ctx.quadraticCurveTo(raggio * 0.42, raggio * 0.38, raggio * 0.28, raggio * 0.38);
-                ctx.lineTo(-raggio * 0.28, raggio * 0.38);
-                ctx.quadraticCurveTo(-raggio * 0.42, raggio * 0.38, -raggio * 0.38, raggio * 0.28);
-                ctx.lineTo(-raggio * 0.14, -raggio * 0.08);
-                ctx.closePath();
-                ctx.stroke();
-            } else if (cfg.icona === 'elett') {
-                ctx.beginPath();
-                ctx.moveTo(-raggio * 0.38, -raggio * 0.05);
-                ctx.lineTo(0, -raggio * 0.36);
-                ctx.lineTo(raggio * 0.38, -raggio * 0.05);
-                ctx.stroke();
-                ctx.strokeRect(-raggio * 0.14, -raggio * 0.04, raggio * 0.28, raggio * 0.42);
-            } else if (cfg.icona === 'grafica') {
-                ctx.strokeRect(-raggio * 0.38, -raggio * 0.2, raggio * 0.76, raggio * 0.46);
-                ctx.beginPath();
-                ctx.arc(0, raggio * 0.03, raggio * 0.16, 0, Math.PI * 2);
-                ctx.stroke();
-            } else {
-                ctx.strokeRect(-raggio * 0.34, -raggio * 0.34, raggio * 0.68, raggio * 0.4);
-                ctx.strokeRect(-raggio * 0.36, raggio * 0.16, raggio * 0.72, raggio * 0.18);
-            }
-        }
-
-        function emettiBussolottiDiscipline(quantita = 4) {
-            if (statoApp === 'ESTRATTO') return;
-            const rect = panarielloBtn.getBoundingClientRect();
-            const originX = rect.left + rect.width / 2;
-            const originY = rect.top + rect.height * 0.22;
-
-            for (let i = 0; i < quantita; i++) {
-                const disciplina = immaginiDiscipline[Math.floor(Math.random() * immaginiDiscipline.length)];
-                const angolo = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
-                const velocita = Math.random() * 5.2 + 3.2;
-
-                bussolottiVolanti.push({
-                    x: originX + (Math.random() - 0.5) * 44,
-                    y: originY + (Math.random() - 0.5) * 16,
-                    vx: Math.cos(angolo) * velocita,
-                    vy: Math.sin(angolo) * velocita - 2.6,
-                    raggio: Math.random() * 9 + 16,
-                    rot: Math.random() * 360,
-                    vRot: (Math.random() - 0.5) * 8,
-                    disciplina,
-                    life: 1,
-                    decay: Math.random() * 0.011 + 0.008
-                });
-            }
-        }
-
-        function animaCanvas() {
-            ctx.clearRect(0, 0, cw, ch);
-
-            for (let i = bussolottiVolanti.length - 1; i >= 0; i--) {
-                const b = bussolottiVolanti[i];
-                b.x += b.vx;
-                b.y += b.vy;
-                b.vy += 0.17;
-                b.vx *= 0.985;
-                b.rot += b.vRot;
-                b.life -= b.decay;
-
-                if (b.life <= 0 || b.y > ch + 60) {
-                    bussolottiVolanti.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.translate(b.x, b.y);
-                ctx.rotate((b.rot * Math.PI) / 180);
-                ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.2));
-                disegnaBussolottoDisciplina(ctx, b, b.raggio);
-                ctx.restore();
-            }
-
-            requestAnimationFrame(animaCanvas);
-        }
-
-        window.onload = function () {
-            animaCanvas();
-        };
-    </script>
-</body>
-</html>
+// ... existing code ... -->

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tombola del Medi - Open Day</title>
+    <title>La Smorfia del Medi - Open Day</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -81,7 +81,7 @@
             touch-action: manipulation;
         }
 
-        /* Immagine di sfondo forzata a 100% larghezza x 100% altezza viewport su ogni smartphone */
+        /* Immagine di sfondo forzata a 100% larghezza x 100% altezza viewport su ogni smartphone, isolata su layer GPU */
         #sfondo-viewport,
         #sfondo-viewport svg {
             position: fixed;
@@ -92,6 +92,16 @@
             pointer-events: none;
             z-index: 0;
             display: block;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        /* Accelerazione GPU fluida a 60fps per panariello e bussolotto emergente */
+        #panariello-visual,
+        #bussolotto-emergente,
+        #scheda-risultato {
+            will-change: transform, opacity;
+            backface-visibility: hidden;
         }
 
         /* Canvas a tutto schermo per i bussolotti delle discipline ('buss_disciplina') */
@@ -335,7 +345,7 @@
          ========================================================================= -->
     <script>
         /**
-         * DATABASE COMPLETO "TOMBOLA DEL MEDI" (Tutti i 90 numeri definitivi)
+         * DATABASE COMPLETO "LA SMORFIA DEL MEDI" (Tutti i 90 numeri definitivi)
          * - smorfia: nome tradizionale della Smorfia napoletana
          * - titolo: titolo pulito (senza etichette né ripetizione del nome della Smorfia)
          * - descrizione: sottotitolo personalizzato dagli studenti
@@ -1133,9 +1143,13 @@
             socialShareFeedback.classList.add('hidden');
             socialShareFeedback.textContent = '';
 
-            // Avvia subito in background la preparazione della GIF così al tocco su Facebook/Instagram è istantanea
+            // Avvia in background la preparazione della GIF dopo 500ms per non rallentare l'animazione d'ingresso della scheda
             gifProntaCache = { numero: numeroEstratto, blob: null, promise: null };
-            preparaGifInBackground(numeroEstratto, info);
+            setTimeout(() => {
+                if (statoApp === 'ESTRATTO' && lastNumber === numeroEstratto) {
+                    preparaGifInBackground(numeroEstratto, info);
+                }
+            }, 500);
 
             schedaRisultato.classList.remove('hidden');
             schedaRisultato.classList.add('card-visible');
@@ -1227,7 +1241,6 @@
 
         async function generaGifEstrazione(numeroEstratto, infoNumero) {
             const workerUrl = await ottieniGifWorkerUrl();
-            // Formato 9:16 ottimizzato (540x960) per codifica rapida (< 1.5s) e zero blocchi su smartphone
             const W = 540;
             const H = 960;
             const offCanvas = document.createElement('canvas');
@@ -1237,7 +1250,6 @@
             octx.imageSmoothingEnabled = true;
             octx.imageSmoothingQuality = 'high';
 
-            // Pre-renderizza lo sfondo SVG una sola volta per velocizzare tutti i frame
             const bgPreRender = creaCanvasSfondoPreRenderizzato(W, H);
 
             const logoImg = document.getElementById('logo-medi-img');
@@ -1253,7 +1265,6 @@
                 workerScript: workerUrl
             });
 
-            // Particelle colorate delle 4 discipline per i frame dello shaking
             const particelle = Array.from({ length: 12 }, (_, idx) => {
                 const disc = immaginiDiscipline[idx % immaginiDiscipline.length];
                 const angolo = -Math.PI / 2 + ((idx % 7) - 3) * 0.24;
@@ -1275,7 +1286,6 @@
             for (let f = 0; f < angoliShake.length; f++) {
                 octx.drawImage(bgPreRender, 0, 0);
 
-                // Logo in alto dentro l'area bianca (ridotto del 25%)
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
                     const lw = 148;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
@@ -1291,7 +1301,6 @@
                 const pw = 320;
                 const ph = 333;
 
-                // Retro panariello
                 octx.save();
                 octx.translate(W / 2, 560);
                 octx.rotate(ang);
@@ -1305,7 +1314,6 @@
                 }
                 octx.restore();
 
-                // Bussolotti colorati delle discipline che escono
                 particelle.forEach((p, idx) => {
                     if (idx <= f * 2 + 2) {
                         p.x += p.vx;
@@ -1320,7 +1328,6 @@
                     }
                 });
 
-                // Fronte panariello
                 octx.save();
                 octx.translate(W / 2, 560);
                 octx.rotate(ang);
@@ -1348,7 +1355,6 @@
                     octx.drawImage(logoImg, (W - lw) / 2, 99, lw, Math.min(43, lh));
                 }
 
-                // Bussolotto centrale con numero
                 const cx = W / 2;
                 const cy = s === 0 ? 412 : 333;
                 const rBuss = 99 * sc;
@@ -1379,7 +1385,6 @@
                 octx.fillText(String(numeroEstratto), 0, 4 * sc);
                 octx.restore();
 
-                // Testi della Smorfia nei frame finali con ampi margini laterali dentro l'area bianca
                 if (s >= 2) {
                     const larghezzaMaxTesto = W - 156;
                     octx.textBaseline = 'alphabetic';
@@ -1487,7 +1492,6 @@
 
                 const fileGif = new File([gifBlob], `smorfia-del-medi-${lastNumber}.gif`, { type: 'image/gif' });
 
-                // 1. Su smartphone (iOS / Android): apre direttamente il menu nativo con il file GIF pronto da inviare alle Storie di Instagram o Facebook
                 if (navigator.canShare && navigator.canShare({ files: [fileGif] })) {
                     socialShareFeedback.textContent = `Seleziona ${piattaforma} (Storie o Post) per pubblicare la GIF...`;
                     await navigator.share({
@@ -1497,7 +1501,6 @@
                     });
                     socialShareFeedback.textContent = `GIF condivisa su ${piattaforma}!`;
                 } else {
-                    // 2. Fallback: salva la GIF sul dispositivo e tenta l'apertura diretta dell'app social
                     const urlDownload = URL.createObjectURL(gifBlob);
                     const a = document.createElement('a');
                     a.href = urlDownload;

@@ -57,7 +57,7 @@
                     colors: {
                         pesca: '#fbcba2',
                         rossoBuss: '#df2323',
-                        magentaInvito: '#e72c63',
+                        magentaInvito: '#be1622',
                         chimica: '#1aa896',
                         elett: '#2183c8',
                         grafica: '#e42569',
@@ -150,14 +150,14 @@
     <!-- Contenitore fluido senza bordi né riquadri con margini verticali ampi per restare nell'area bianca dello sfondo -->
     <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-12 sm:py-16 flex flex-col items-center justify-between">
 
-        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE (posizionato più in basso rispetto al bordo verde superiore) -->
+        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE (ridotto del 25% e posizionato più in basso rispetto al bordo verde superiore) -->
         <header class="w-full flex flex-col items-center text-center pt-5 sm:pt-7">
-            <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
+            <div class="w-full max-w-[128px] sm:max-w-[146px] flex items-center justify-center">
                 <img
                     id="logo-medi-img"
                     src="logo_medi.svg"
                     alt="Istituto Tecnico Industriale Enrico Medi"
-                    class="w-full h-auto max-h-10 object-contain select-none"
+                    class="w-full h-auto max-h-8 object-contain select-none"
                     onerror="caricaLogoAlternativo(this)"
                 />
             </div>
@@ -171,11 +171,11 @@
 
                 <!-- Invito pulito -->
                 <div id="invito-box" class="flex flex-col items-center text-center mb-3 sm:mb-4">
-                    <p id="invito-titolo" class="text-lg sm:text-xl font-extrabold text-black leading-snug mb-2">
+                    <p id="invito-titolo" class="text-lg sm:text-xl font-extrabold text-black leading-snug mb-2.5">
                         Scuoti lo smartphone
                     </p>
-                    <div class="w-15 h-15 sm:w-20 sm:h-20 rounded-2xl bg-magentaInvito text-white flex items-center justify-center mb-2">
-                        <svg class="w-9 h-9 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-magentaInvito text-white flex items-center justify-center mb-2.5">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
                             <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.6"/>
                         </svg>
@@ -1274,15 +1274,15 @@
             for (let f = 0; f < 8; f++) {
                 disegnaSfondoCanvas(octx, W, H);
 
-                // Logo in alto
+                // Logo in alto (ridotto del 25%: 112px)
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 150;
+                    const lw = 112;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 24, lw, Math.min(42, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 34, lw, Math.min(32, lh));
                 }
 
-                octx.fillStyle = '#e72c63';
-                octx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+                octx.fillStyle = '#be1622';
+                octx.font = '700 14px "Plus Jakarta Sans", sans-serif';
                 octx.textAlign = 'center';
                 octx.fillText('LA TOMBOLA DEL MEDI • OPEN DAY', W / 2, 92);
 
@@ -1342,15 +1342,15 @@
                 disegnaSfondoCanvas(octx, W, H);
 
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 150;
+                    const lw = 112;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 24, lw, Math.min(42, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 34, lw, Math.min(32, lh));
                 }
 
                 // Bussolotto centrale con numero
                 const cx = W / 2;
-                const cy = s === 0 ? 250 : 205;
-                const rBuss = 76 * sc;
+                const cy = s === 0 ? 245 : 195;
+                const rBuss = 72 * sc;
 
                 octx.save();
                 octx.translate(cx, cy);
@@ -1372,45 +1372,51 @@
                 }
 
                 octx.fillStyle = 'rgb(223, 35, 35)';
-                octx.font = `800 ${Math.round(64 * sc)}px "Besley", Georgia, serif`;
+                octx.font = `800 ${Math.round(60 * sc)}px "Besley", Georgia, serif`;
                 octx.textAlign = 'center';
                 octx.textBaseline = 'middle';
                 octx.fillText(String(numeroEstratto), 0, 3 * sc);
                 octx.restore();
 
-                // Testi della Smorfia nei frame finali
+                // Testi della Smorfia nei frame finali con ampi margini laterali dentro l'area bianca
                 if (s >= 2) {
+                    const larghezzaMaxTesto = W - 116; // 58px di margine per lato
                     octx.textBaseline = 'alphabetic';
                     octx.textAlign = 'center';
 
-                    octx.fillStyle = '#e72c63';
-                    octx.font = '800 13px "Plus Jakarta Sans", sans-serif';
-                    octx.fillText(infoNumero.smorfia.toUpperCase(), W / 2, 315);
+                    octx.fillStyle = '#be1622';
+                    octx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+                    const righeSmorfia = spezzaTestoCanvas(octx, infoNumero.smorfia.toUpperCase(), larghezzaMaxTesto);
+                    let yCursor = 300;
+                    righeSmorfia.slice(0, 2).forEach((riga) => {
+                        octx.fillText(riga, W / 2, yCursor);
+                        yCursor += 16;
+                    });
 
                     octx.fillStyle = '#000000';
-                    octx.font = '800 22px "Playfair Display", Georgia, serif';
-                    const righeTitolo = spezzaTestoCanvas(octx, infoNumero.titolo, W - 56);
-                    let yCursor = 348;
+                    octx.font = '800 20px "Playfair Display", Georgia, serif';
+                    const righeTitolo = spezzaTestoCanvas(octx, infoNumero.titolo, larghezzaMaxTesto);
+                    yCursor += 10;
                     righeTitolo.slice(0, 2).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 28;
+                        yCursor += 25;
                     });
 
                     octx.fillStyle = '#292524';
-                    octx.font = '400 13px "Plus Jakarta Sans", sans-serif';
-                    const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, W - 64);
-                    yCursor += 8;
-                    righeDesc.slice(0, 4).forEach((riga) => {
+                    octx.font = '400 12.5px "Plus Jakarta Sans", sans-serif';
+                    const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, larghezzaMaxTesto);
+                    yCursor += 6;
+                    righeDesc.slice(0, 5).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 19;
+                        yCursor += 17;
                     });
                 }
 
                 octx.textBaseline = 'alphabetic';
                 octx.textAlign = 'center';
                 octx.fillStyle = '#57534e';
-                octx.font = '600 12px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 22);
+                octx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 30);
 
                 gif.addFrame(offCanvas, { copy: true, delay: s === 4 ? 1800 : 140 });
             }

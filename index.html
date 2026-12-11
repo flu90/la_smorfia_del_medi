@@ -69,14 +69,18 @@
     </script>
 
     <style>
-        /* SFONDO BIANCO PULITO SENZA BORDI (PROMEMORIA: aggiornare quando sarà pronto lo sfondo definitivo) */
+        /* SFONDO DEFINITIVO 'sfondo.svg' A TUTTO SCHERMO (con fallback bianco pulito) */
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             min-height: 100dvh;
             background-color: #ffffff;
-            background-image: none;
+            background-image: url('sfondo.svg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             color: #000000;
             overflow-x: hidden;
             touch-action: manipulation;
@@ -257,12 +261,12 @@
 
                 <!-- 2. Titolo scelto dagli studenti -->
                 <h2 id="titolo-smorfia" class="font-serif text-2xl sm:text-3xl font-extrabold text-black leading-tight mb-2.5">
-                    La magia dello stare insieme!
+                    Titolo del numero
                 </h2>
 
                 <!-- 3. Sottotitolo (descrizione degli studenti) -->
                 <p id="descrizione-smorfia" class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4 max-w-md">
-                    Al Medi non serve aspettare il 25 dicembre per sentire calore, accoglienza e spirito di squadra: qui è festa tutto l'anno!
+                    Descrizione del numero estratto...
                 </p>
 
                 <!-- 4. Testo generico comune con ringraziamenti e link Open Day -->
@@ -318,11 +322,10 @@
          ========================================================================= -->
     <script>
         /**
-         * DATABASE "TOMBOLA DEL MEDI" (Numeri da 1 a 90)
-         * Struttura pronta per accogliere il file definitivo con i 90 testi rivisti:
+         * DATABASE COMPLETO "TOMBOLA DEL MEDI" (Tutti i 90 numeri definitivi)
          * - smorfia: nome tradizionale della Smorfia napoletana
-         * - titolo: titolo senza ripetere numero o nome della smorfia
-         * - descrizione: sottotitolo scritto dagli studenti
+         * - titolo: titolo pulito (senza etichette né ripetizione del nome della Smorfia)
+         * - descrizione: sottotitolo personalizzato dagli studenti
          */
         const TOMBOLA_DATA = {
             1: {
@@ -333,47 +336,152 @@
             2: {
                 smorfia: "'A piccerella",
                 titolo: "Due anni per scoprire chi sei",
-                descrizione: "Hai pescato il numero del nostro biennio comune: due anni pieni di scoperte e mini-stage pomeridiani per capire quale laboratorio fa battere davvero il tuo cuore!"
+                descrizione: "Hai pescato il numero del nostro biennio comune: due anni pieni di scoperte per capire quale indirizzo fa battere davvero il tuo cuore!"
             },
             3: {
                 smorfia: "'A jatta",
-                titolo: "Tre anni da vera star del triennio!",
+                titolo: "Tre anni da vera star!",
                 descrizione: "Dal terzo al quinto anno entri nel vivo della tua specializzazione: niente più spettatori, qui metti le mani in pasta tra codice, provette, circuiti e progetti reali!"
             },
             4: {
                 smorfia: "'O puorco",
                 titolo: "Quattro strade per il tuo talento!",
-                descrizione: "Chimica e biotecnologie, Elettronica ed elettrotecnica, Grafica e comunicazione, Informatica e telecomunicazioni: quattro super poteri tra cui scegliere il tuo futuro!"
+                descrizione: "Chimica e biotecnologie, Elettronica ed elettrotecnica, Grafica e comunicazione, Informatica e telecomunicazioni: quattro opzioni tra cui scegliere il tuo futuro!"
             },
             5: {
                 smorfia: "'A mano",
                 titolo: "Cinque anni mano nella mano",
                 descrizione: "Dammi il cinque! Al Medi non cammini mai senza sostegno: per cinque anni hai compagni, tutor e docenti pronti a tifare per te fino al diploma."
             },
+            6: {
+                smorfia: "Chella ca guarda 'nterra",
+                titolo: "Guardati intorno e stupisciti!",
+                descrizione: "A volte basta alzare gli occhi dal telefono e dare un'occhiata ai nostri laboratori per scoprire un talento che nemmeno sapevi di avere! Hai ancora dei dubbi? Iscriviti ai nostri mini-stage e scopri ciò che ti piace fare."
+            },
+            7: {
+                smorfia: "'O vaso",
+                titolo: "Qui le tue idee mettono radici",
+                descrizione: "Hai presente quando hai un'idea pazzesca in testa? Portala al Medi: qui trova il terreno perfetto per crescere e lasciare tutti a bocca aperta!"
+            },
             8: {
                 smorfia: "'A Maronna",
                 titolo: "Il miracolo del salvataggio automatico!",
                 descrizione: "Manca un minuto alla consegna, va via la corrente e... il file si è salvato un secondo prima! Ecco la pura emozione della vita di laboratorio!"
+            },
+            9: {
+                smorfia: "'A figliata",
+                titolo: "Benvenuti nella nostra grande famiglia!",
+                descrizione: "Appena entri al Medi smetti di sentirti ospite: diventi parte di una famiglia gigante dove ci si aiuta, si ride e si cresce insieme!"
             },
             10: {
                 smorfia: "'E fasule",
                 titolo: "La ricreazione è sacra!",
                 descrizione: "Suona la campanella di metà mattina: corridoi in festa, merende condivise e risate che ti ricaricano meglio di una batteria al litio!"
             },
+            11: {
+                smorfia: "'E suricille",
+                titolo: "Un passo alla volta verso il top",
+                descrizione: "Una provetta oggi, una riga di codice domani, un circuito o un manifesto dopodomani: è così che costruisci i tuoi grandi successi!"
+            },
+            12: {
+                smorfia: "'E surdate",
+                titolo: "Tutti in fila per la gita!",
+                descrizione: "L'appello davanti al pullman all'alba, gli zaini pieni di snack e l'entusiasmo alle stelle: preparati a partire con la tua classe! Qui al Medi curiamo ogni aspetto delle uscite didattiche pensate per istruire, stupire e divertire!"
+            },
             13: {
                 smorfia: "Sant'Antonio",
                 titolo: "Che fortuna sfacciata oggi!",
                 descrizione: "Hai pescato il numero portafortuna per eccellenza della Smorfia: segno chiarissimo che il tuo futuro al Medi parte già sotto una stella brillantissima!"
+            },
+            14: {
+                smorfia: "'O mbriaco",
+                titolo: "Sembri spaesato, ma non arrenderti!",
+                descrizione: "Ti senti così la prima volta davanti a Photoshop! Succede sempre davanti a qualcosa di nuovo, non scoraggiarti! I nostri docenti ti guideranno passo passo alla scoperta del tuo talento."
+            },
+            15: {
+                smorfia: "'O guaglione",
+                titolo: "Qui hai voce e spazio!",
+                descrizione: "Dimentica i posti dove sei solo un numero sul registro: al Medi contano le tue idee, la tua energia e la voglia di metterti in gioco!"
+            },
+            16: {
+                smorfia: "'O culo",
+                titolo: "La campanella ti ha salvato!",
+                descrizione: "Il prof sta per chiamare proprio il tuo cognome e... driiin! Suona la campanella! Ammettilo, questa sì che è fortuna vera!"
+            },
+            17: {
+                smorfia: "'A disgrazia",
+                titolo: "Il file \"Definitivo_2_Vero\"",
+                descrizione: "Mai più panico da file perso! Al Medi impari subito il segreto dei veri pro: ordine digitale e salvataggio ogni due minuti!"
+            },
+            18: {
+                smorfia: "'O sanghe",
+                titolo: "La passione ti scorre nelle vene!",
+                descrizione: "Quando fai qualcosa che ti piace davvero non senti neanche la stanchezza: questa è l'energia che respiri in tutti i nostri indirizzi!"
+            },
+            19: {
+                smorfia: "'A resata",
+                titolo: "Qui si studia con il sorriso!",
+                descrizione: "Chi l'ha detto che la scuola deve avere il muso lungo? Al Medi si fa sul serio, ma una bella risata in compagnia non manca mai!"
+            },
+            20: {
+                smorfia: "'A festa",
+                titolo: "Oggi la scuola fa festa per te!",
+                descrizione: "Porte spalancate, laboratori accesi e tanta voglia di conoscerti: oggi al Medi si festeggia il tuo futuro!"
+            },
+            21: {
+                smorfia: "'A femmena annura",
+                titolo: "Niente paura del foglio bianco!",
+                descrizione: "Partire da zero ti spaventa? Qui hai strumenti spaziali e docenti al tuo fianco per trasformare anche una pagina vuota in un capolavoro!"
+            },
+            22: {
+                smorfia: "'E pazze",
+                titolo: "Un pizzico di geniale follia!",
+                descrizione: "Tutte le invenzioni più belle all'inizio sembravano un po' folli: nei nostri laboratori hai finalmente il posto giusto per provarle!"
+            },
+            23: {
+                smorfia: "'O scemo",
+                titolo: "Sbagliare è il superpotere di chi impara!",
+                descrizione: "Hai fatto saltare un fusibile o hai sbagliato una formula? Perfetto! Al Medi ogni errore in laboratorio è un gradino verso il successo!"
+            },
+            24: {
+                smorfia: "'E gguardie",
+                titolo: "I supereroi dell'accoglienza!",
+                descrizione: "Appena varchi l'ingresso trovi sempre un sorriso pronto ad aiutarti e a farti sentire al sicuro in ogni angolo del nostro Istituto! Il nostro personale scolastico vuole solo il meglio per te."
             },
             25: {
                 smorfia: "Natale",
                 titolo: "La magia dello stare insieme!",
                 descrizione: "Al Medi non serve aspettare il 25 dicembre per sentire calore, accoglienza e spirito di squadra: qui è festa tutto l'anno!"
             },
+            26: {
+                smorfia: "Nanninella",
+                titolo: "Il tifo speciale della tua famiglia!",
+                descrizione: "Dietro ogni scelta importante c'è chi ti accompagna, ti ascolta e sogna in grande insieme a te: un abbraccio a chi oggi ti ha portato fin qui!"
+            },
+            27: {
+                smorfia: "'O cantero",
+                titolo: "Lo sprint del cambio d'ora!",
+                descrizione: "Cinque minuti cronometrati tra una lezione e l'altra per sgranchirsi le gambe, scambiare due chiacchiere e ripartire alla grande!"
+            },
+            28: {
+                smorfia: "'E zizze",
+                titolo: "Fai il pieno di curiosità!",
+                descrizione: "Hai fame di tecnologia, scienza, grafica o elettronica? Al Medi trovi un menù ricco per saziare ogni tua passione!"
+            },
+            29: {
+                smorfia: "'O pate d''e ccriature",
+                titolo: "Chi insegna accende scintille!",
+                descrizione: "I nostri prof non si limitano a spiegare: ti guidano, ti incoraggiano e accendono quella scintilla che ti fa dire \"Ce la posso fare!\"."
+            },
             30: {
                 smorfia: "'E ppalle d''o tenente",
                 titolo: "Trenta laboratori sempre accesi per te!",
                 descrizione: "Hai letto bene: trenta laboratori reali tra chimica, biotecnologie, automazione, informatica e multimedia! Qui la teoria prende vita nelle tue mani!"
+            },
+            31: {
+                smorfia: "'O padrone 'e casa",
+                titolo: "Fai pure come fossi a casa tua!",
+                descrizione: "Niente formalità ingessate: al Medi entri, esplori i laboratori, fai domande e ti senti subito nel posto giusto!"
             },
             32: {
                 smorfia: "'O capitone",
@@ -385,25 +493,285 @@
                 titolo: "L'equilibrio perfetto!",
                 descrizione: "Mente e mani, studio e pratica: la formula segreta del Medi per prepararti sia all'università che al mondo del lavoro!"
             },
+            34: {
+                smorfia: "'A capa",
+                titolo: "Accendi il cervello e crea!",
+                descrizione: "Qui non si studia a memoria senza capire: usi la testa per progettare, risolvere problemi e inventare soluzioni originali!"
+            },
+            35: {
+                smorfia: "L'aucelluzzo",
+                titolo: "Metti le ali al tuo futuro!",
+                descrizione: "Tra progetti Erasmus+, certificazioni internazionali e laboratori avanzati, al Medi prepari il decollo verso ogni traguardo!"
+            },
+            36: {
+                smorfia: "'E ccastagnelle",
+                titolo: "Senti che ritmo nei laboratori!",
+                descrizione: "Tastiere che ticchettano, strumenti in azione e idee che rimbalzano da un banco all'altro: al Medi la didattica ha tutta un'altra musica!"
+            },
+            37: {
+                smorfia: "'O monaco",
+                titolo: "Concentrazione livello pro!",
+                descrizione: "Hai presente quel silenzio magico quando tutta la classe è immersa in un esperimento o in un progetto? Sembra quasi una magia!"
+            },
+            38: {
+                smorfia: "'E mmazzate",
+                titolo: "Sfida all'ultimo progetto!",
+                descrizione: "Nessuna paura, qui le uniche \"botte\" sono quelle di creatività tra gruppi di compagni che fanno a gara a chi realizza l'idea più geniale!"
+            },
+            39: {
+                smorfia: "'A funa 'nganna",
+                titolo: "Il brivido prima della consegna!",
+                descrizione: "Mancano dieci minuti alla fine dell'ora, il cuore va a mille... poi arriva il \"Bel lavoro!\" del prof e tiri un sospiro di sollievo gigante!"
+            },
+            40: {
+                smorfia: "'A paposcia",
+                titolo: "Basta scuse creative!",
+                descrizione: "\"Prof, giuro che il computer aveva deciso di riposarsi!\" — Al Medi impari subito che l'impegno vero batte mille scuse fantasiose!"
+            },
+            41: {
+                smorfia: "'O curtiello",
+                titolo: "Precisione al millimetro!",
+                descrizione: "Che tu stia tarando un sensore, analizzando un campione o rifinendo una grafica, qui impari a curare ogni dettaglio come un vero artista!"
+            },
+            42: {
+                smorfia: "'O ccafè",
+                titolo: "La carica giusta alle 8:00!",
+                descrizione: "Il profumo del caffè nei corridoi al mattino è il segnale ufficiale: si accendono i motori per una nuova giornata piena di scoperte!"
+            },
+            43: {
+                smorfia: "Onna pereta fore 'o barcone",
+                titolo: "Affacciati sul mondo!",
+                descrizione: "Dal balcone del Medi vedi lontano: aziende partner, università, percorsi PCTO ed esperienze europee pronte ad accoglierti!"
+            },
             44: {
                 smorfia: "'E ccancelle",
                 titolo: "Lo scatto olimpico delle 8:01!",
                 descrizione: "Quel brivido sportivo quando acceleri il passo per varcare il cancello un secondo prima della seconda campanella!"
+            },
+            45: {
+                smorfia: "'O vino bbuono",
+                titolo: "Anno dopo anno sempre meglio!",
+                descrizione: "Entri al primo anno con mille domande ed esci al quinto con una sicurezza pazzesca: al Medi il tempo ti fa brillare!"
+            },
+            46: {
+                smorfia: "'E denare",
+                titolo: "Una scelta che vale oro!",
+                descrizione: "Scegliere una scuola tecnica moderna e concreta è il miglior tesoro che puoi regalare al tuo futuro!"
+            },
+            47: {
+                smorfia: "'O muorto",
+                titolo: "Modalità risparmio energetico alle 8:00!",
+                descrizione: "Alla prima ora hai ancora gli occhi socchiusi? Tranquillo, basta entrare in laboratorio per ricaricarti al 100% in due minuti!"
+            },
+            48: {
+                smorfia: "'O muorto che parla",
+                titolo: "Sorpresa, si interroga!",
+                descrizione: "Si apre il registro e scende il silenzio... ma con il metodo del Medi hai sempre la risposta giusta sulla punta della lingua!"
+            },
+            49: {
+                smorfia: "'O piezzo 'e carne",
+                titolo: "Tutta sostanza, zero chiacchiere!",
+                descrizione: "Se cerchi una scuola dove si fa sul serio e si impara davvero a costruire qualcosa di concreto, hai appena pescato il numero giusto!"
+            },
+            50: {
+                smorfia: "'O ppane",
+                titolo: "Buono come il pane!",
+                descrizione: "Amicizia, rispetto e voglia di darsi una mano: sono questi gli ingredienti semplici che rendono speciale ogni giornata al Medi!"
+            },
+            51: {
+                smorfia: "'O ciardino",
+                titolo: "Fai fiorire il tuo talento!",
+                descrizione: "Qualunque sia la tua passione — scienza, robotica, informatica o comunicazione — qui hai tutto lo spazio per sbocciare!"
+            },
+            52: {
+                smorfia: "'A mamma",
+                titolo: "Guarda che occhi pieni d'orgoglio!",
+                descrizione: "C'è un momento che emoziona sempre: vedere chi ti vuole bene sorridere con orgoglio mentre racconti ciò che hai creato in laboratorio!"
+            },
+            53: {
+                smorfia: "'O viecchio",
+                titolo: "L'esperienza che ti guida!",
+                descrizione: "Decenni di passione educativa al tuo servizio: i nostri docenti conoscono tutti i trucchi per trasformare la tua curiosità in competenza!"
             },
             54: {
                 smorfia: "'O cappiello",
                 titolo: "Giù il cappello davanti al tuo futuro!",
                 descrizione: "Cinque anni volano in un lampo fino al giorno del diploma, quando lancerai il cappello in aria con il sorriso più grande della tua vita!"
             },
+            55: {
+                smorfia: "'A museca",
+                titolo: "Quando la classe suona all'unisono!",
+                descrizione: "Lavorare in squadra al Medi è come suonare in una band: ognuno mette il proprio strumento e insieme si crea qualcosa di unico!"
+            },
+            56: {
+                smorfia: "'A caruta",
+                titolo: "Cadi? Ti rialzi ancora più forte!",
+                descrizione: "Un voto storto non ferma nessuno: al Medi impari a rialzarti col sorriso e a trasformare ogni ostacolo in una rincorsa!"
+            },
+            57: {
+                smorfia: "'O scartellato",
+                titolo: "Un pizzico di scaramanzia!",
+                descrizione: "Prima della verifica vale tutto come portafortuna... ma con la preparazione che ti dà il Medi, la fortuna è solo un extra!"
+            },
+            58: {
+                smorfia: "'O paccotto",
+                titolo: "Qui niente trucchi, solo talento vero!",
+                descrizione: "La soddisfazione più bella? Guardare un progetto riuscito e sapere che è tutto farina del tuo sacco!"
+            },
+            59: {
+                smorfia: "'E pile",
+                titolo: "Il pelo nell'uovo dei veri perfezionisti!",
+                descrizione: "Ricontrollare il codice, verificare ogni collegamento, rifinire ogni colore: al Medi impari ad amare i dettagli che fanno la differenza!"
+            },
+            60: {
+                smorfia: "Se lamenta",
+                titolo: "Manca proprio l'ultimo pezzo!",
+                descrizione: "Stai per finire il progetto e sparisce proprio l'ultimo componente! Niente panico: nei nostri laboratori c'è sempre chi ti dà una mano!"
+            },
+            61: {
+                smorfia: "'O cacciatore",
+                titolo: "A caccia di nuove idee!",
+                descrizione: "Ogni giorno al Medi è un'esplorazione: dalla chimica al coding, dall'automazione alla grafica, qui la noia non sa nemmeno dove abiti!"
+            },
+            62: {
+                smorfia: "'O muorto acciso",
+                titolo: "Che sospiro dopo la verifica!",
+                descrizione: "Consegni il foglio all'ultima ora, esci in corridoio e ti senti subito leggero come una piuma!"
+            },
+            63: {
+                smorfia: "'A sposa",
+                titolo: "Il sì più bello per il tuo futuro!",
+                descrizione: "Quando scegli l'indirizzo che ti appassiona davvero, ogni mattina entri a scuola con il sorriso di chi sta costruendo il proprio sogno!"
+            },
+            64: {
+                smorfia: "'A sciammeria",
+                titolo: "Il Medi in abito da gala!",
+                descrizione: "Oggi ci siamo messi in ghingheri apposta per te: benvenuti all'Open Day tra laboratori aperti, ospiti specialissimi e tante sorprese!"
+            },
+            65: {
+                smorfia: "'O chianto",
+                titolo: "Lacrime di gioia all'ultimo giorno!",
+                descrizione: "Cinque anni volano così bene che, all'ultimo suono della campanella di quinta, un po' di commozione scappa proprio a tutti!"
+            },
+            66: {
+                smorfia: "'E ddoie zetelle",
+                titolo: "Amicizie inseparabili di banco!",
+                descrizione: "Al Medi trovi quella spalla fidata con cui condividere appunti, risate, progetti e ricordi che dureranno per sempre!"
+            },
+            67: {
+                smorfia: "'O totaro int''a chitarra",
+                titolo: "Caccia al bug misterioso!",
+                descrizione: "Qualcosa nel programma o nel circuito fa i capricci? Tutta la squadra si riunisce attorno al banco finché il mistero non è risolto!"
+            },
+            68: {
+                smorfia: "'A zuppa cotta",
+                titolo: "Dolcezza e feste di classe!",
+                descrizione: "Torte fatte in casa, brindisi analcolici e risate in aula: al Medi ogni occasione è buona per festeggiare insieme!"
+            },
+            69: {
+                smorfia: "Sott'e 'ncoppa",
+                titolo: "Ribaltiamo la solita scuola!",
+                descrizione: "Chi dice che studiare è noioso non ha mai provato i laboratori del Medi: qui capovolgiamo le regole imparando con l'esperienza diretta!"
+            },
+            70: {
+                smorfia: "'O palazzo",
+                titolo: "Una scuola grande, luminosa e accogliente!",
+                descrizione: "Aule moderne, spazi sicuri e trenta laboratori pronti ad accogliere le tue idee fin dal primo giorno!"
+            },
+            71: {
+                smorfia: "L'omm 'e merda",
+                titolo: "Quando cade il Wi-Fi sul più bello!",
+                descrizione: "Stavi caricando il capolavoro finale a dieci secondi dalla scadenza e la rete fa ciao ciao! Meno male che sappiamo sempre come cavarcela!"
+            },
+            72: {
+                smorfia: "'A maraviglia",
+                titolo: "Guarda che faccia stupita!",
+                descrizione: "È esattamente l'espressione che avrai tra poco visitando i nostri laboratori e vedendo cosa sanno creare gli studenti del Medi!"
+            },
+            73: {
+                smorfia: "'O spitale",
+                titolo: "Pronto soccorso tecnologico!",
+                descrizione: "Codice in tilt o progetto bloccato? Al Medi hai sempre una squadra di compagni e prof pronti a intervenire al volo!"
+            },
+            74: {
+                smorfia: "'A grotta",
+                titolo: "Scopri il tesoro che hai dentro!",
+                descrizione: "Dentro di te c'è un talento speciale che aspetta solo di brillare: vieni al Medi a portarlo alla luce!"
+            },
             75: {
                 smorfia: "Pulcinella",
                 titolo: "Genio e allegria partenopea!",
                 descrizione: "Ironia, creatività e spirito brillante: al Medi affrontiamo ogni sfida con l'energia inconfondibile della nostra terra!"
             },
+            76: {
+                smorfia: "'A funtana",
+                titolo: "Una cascata infinita di idee!",
+                descrizione: "Quando metti insieme curiosità, tecnologia e lavoro di squadra, le idee scorrono senza fermarsi mai!"
+            },
+            77: {
+                smorfia: "'E diavulille",
+                titolo: "Che energia pazzesca in classe!",
+                descrizione: "Vivaci, brillanti e sempre sul pezzo: al Medi l'entusiasmo è contagioso fin dal primo minuto!"
+            },
+            78: {
+                smorfia: "'A bella figliola",
+                titolo: "Che spettacolo di progetto!",
+                descrizione: "Non c'è soddisfazione più bella che ammirare un lavoro finito e dire con orgoglio: \"Questo l'abbiamo creato noi al Medi!\"."
+            },
+            79: {
+                smorfia: "'O mariuolo",
+                titolo: "Ruba il mestiere con gli occhi!",
+                descrizione: "Osserva, sperimenta e fai domande in laboratorio: qui i prof sono felici di svelarti tutti i segreti del mestiere!"
+            },
+            80: {
+                smorfia: "'A vocca",
+                titolo: "Racconta al mondo le tue idee!",
+                descrizione: "Avere un'idea geniale è fantastico, ma al Medi impari anche a comunicarla, presentarla e conquistare tutti!"
+            },
+            81: {
+                smorfia: "'E sciure",
+                titolo: "Qui sboccia il tuo futuro!",
+                descrizione: "Anno dopo anno vedrai crescere le tue competenze, le tue amicizie e la fiducia in te: uno spettacolo meraviglioso!"
+            },
+            82: {
+                smorfia: "'A tavula 'mbandita",
+                titolo: "Scegli il tuo piatto preferito!",
+                descrizione: "Chimica e biotecnologie, Elettronica ed elettrotecnica, Grafica e comunicazione, Informatica e telecomunicazioni: serviti pure!"
+            },
+            83: {
+                smorfia: "'O maletiempo",
+                titolo: "Dopo la pioggia spunta sempre il sole!",
+                descrizione: "Anche nelle giornate più impegnative, basta un sorriso in classe per far tornare subito il sereno!"
+            },
             84: {
                 smorfia: "'A cchiesa",
-                titolo: "Via Buongiovanni 84: il cuore pulsante del Medi!",
+                titolo: "Via Buongiovanni 84 — Il cuore pulsante del Medi!",
                 descrizione: "Segnati questo numero civico a San Giorgio a Cremano: è l'indirizzo di una scuola aperta, accogliente e pronta a diventare la tua seconda casa!"
+            },
+            85: {
+                smorfia: "L'aneme d''o priatorio",
+                titolo: "L'attesa del voto sul registro!",
+                descrizione: "Quei secondi infiniti mentre aggiorni il registro elettronico... seguiti da un urlo di gioia quando vedi il risultato!"
+            },
+            86: {
+                smorfia: "'A puteca",
+                titolo: "La bottega creativa del futuro!",
+                descrizione: "Proprio come nelle botteghe artigiane di una volta, al Medi impari creando con le tue mani e le tecnologie più moderne!"
+            },
+            87: {
+                smorfia: "'E perucchie",
+                titolo: "Non mollare mai i tuoi sogni!",
+                descrizione: "Determinazione alle stelle: quando ti metti in testa un obiettivo, al Medi hai tutto il supporto per raggiungerlo!"
+            },
+            88: {
+                smorfia: "'E casecavalle",
+                titolo: "Tradizione e intelligenza artificiale!",
+                descrizione: "Radici ben salde nella nostra cultura e sguardo puntato sull'IA e sulle tecnologie più avanzate: un mix irresistibile!"
+            },
+            89: {
+                smorfia: "'A vecchia",
+                titolo: "Una storia gloriosa che continua con te!",
+                descrizione: "Generazioni di diplomati di successo sono passate da queste aule: adesso tocca a te scrivere il prossimo capitolo!"
             },
             90: {
                 smorfia: "'A paura",
@@ -412,37 +780,8 @@
             }
         };
 
-        const NOMI_SMORFIA_BASE = {
-            6: "Chella ca guarda 'nterra", 7: "'O vaso", 9: "'A figliata", 11: "'E suricille",
-            12: "'E surdate", 14: "'O mbriaco", 15: "'O guaglione", 16: "'O culo",
-            17: "'A disgrazia", 18: "'O sanghe", 19: "'A resata", 20: "'A festa",
-            21: "'A femmena annura", 22: "'E pazze", 23: "'O scemo", 24: "'E gguardie",
-            26: "Nanninella", 27: "'O cantero", 28: "'E zizze", 29: "'O pate d''e ccriature",
-            31: "'O padrone 'e casa", 34: "'A capa", 35: "L'aucelluzzo", 36: "'E ccastagnelle",
-            37: "'O monaco", 38: "'E mmazzate", 39: "'A funa 'nganna", 40: "'A paposcia",
-            41: "'O curtiello", 42: "'O ccafè", 43: "Onna pereta fore 'o barcone",
-            45: "'O vino bbuono", 46: "'E denare", 47: "'O muorto", 48: "'O muorto che parla",
-            49: "'O piezzo 'e carne", 50: "'O ppane", 51: "'O ciardino", 52: "'A mamma",
-            53: "'O viecchio", 55: "'A museca", 56: "'A caruta", 57: "'O scartellato",
-            58: "'O paccotto", 59: "'E pile", 60: "Se lamenta", 61: "'O cacciatore",
-            62: "'O muorto acciso", 63: "'A sposa", 64: "'A sciammeria", 65: "'O chianto",
-            66: "'E ddoie zetelle", 67: "'O totaro int''a chitarra", 68: "'A zuppa cotta",
-            69: "Sott'e 'ncoppa", 70: "'O palazzo", 71: "L'omm 'e merda", 72: "'A maraviglia",
-            73: "'O spitale", 74: "'A grotta", 76: "'A funtana", 77: "'E diavulille",
-            78: "'A bella figliola", 79: "'O mariuolo", 80: "'A vocca", 81: "'E sciure",
-            82: "'A tavula 'mbandita", 83: "'O maletiempo", 85: "L'aneme d''o priatorio",
-            86: "'A puteca", 87: "'E perucchie", 88: "'E casecavalle", 89: "'A vecchia"
-        };
-
         function getNumeroInfo(num) {
-            if (TOMBOLA_DATA[num]) {
-                return TOMBOLA_DATA[num];
-            }
-            return {
-                smorfia: NOMI_SMORFIA_BASE[num] || `Numero ${num}`,
-                titolo: "Un numero fortunato estratto per te!",
-                descrizione: "Oggi al Medi le porte sono spalancate: vieni a scoprire i nostri laboratori, i quattro indirizzi di studio e l'accoglienza della nostra scuola!"
-            };
+            return TOMBOLA_DATA[num] || TOMBOLA_DATA[1];
         }
 
         // Bussolotti colorati delle discipline ('buss_disciplina')
@@ -461,6 +800,13 @@
             img.src = cfg.src;
             return { img, cfg };
         });
+
+        // Precaricamento sfondo 'sfondo.svg' per includerlo anche nella GIF animata social
+        const sfondoGifImg = new Image();
+        sfondoGifImg.loadedOk = false;
+        sfondoGifImg.onload = () => { sfondoGifImg.loadedOk = true; };
+        sfondoGifImg.onerror = () => { sfondoGifImg.loadedOk = false; };
+        sfondoGifImg.src = 'sfondo.svg';
 
         // Stati: 'PRONTO' | 'MESCOLAMENTO' | 'SCIA_FINALE' | 'USCITA_NUMERO' | 'ESTRATTO'
         let statoApp = 'PRONTO';
@@ -780,7 +1126,9 @@
             numeroCorrente.textContent = numeroEstratto;
             const info = getNumeroInfo(numeroEstratto);
             nomeSmorfiaNapoletana.textContent = info.smorfia;
-            // Nota: titoloSmorfia e descrizioneSmorfia restano sull'esempio in attesa dei 90 testi definitivi
+            titoloSmorfia.textContent = info.titolo;
+            descrizioneSmorfia.textContent = info.descrizione;
+
             [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, socialShareBox, btnEstraiAltro].forEach((el, idx) => {
                 el.classList.remove('text-reveal', 'text-reveal-delay-1', 'text-reveal-delay-2', 'text-reveal-delay-3', 'text-reveal-delay-4');
                 void el.offsetWidth;
@@ -864,6 +1212,24 @@
             return righe;
         }
 
+        function disegnaSfondoCanvas(octx, W, H) {
+            octx.fillStyle = '#ffffff';
+            octx.fillRect(0, 0, W, H);
+            if (sfondoGifImg && sfondoGifImg.complete && sfondoGifImg.loadedOk && sfondoGifImg.naturalWidth > 0) {
+                const imgRatio = sfondoGifImg.naturalWidth / sfondoGifImg.naturalHeight;
+                const canvasRatio = W / H;
+                let dw = W, dh = H, dx = 0, dy = 0;
+                if (imgRatio > canvasRatio) {
+                    dw = H * imgRatio;
+                    dx = (W - dw) / 2;
+                } else {
+                    dh = W / imgRatio;
+                    dy = (H - dh) / 2;
+                }
+                octx.drawImage(sfondoGifImg, dx, dy, dw, dh);
+            }
+        }
+
         async function generaGifEstrazione(numeroEstratto, infoNumero) {
             const workerUrl = await ottieniGifWorkerUrl();
             const W = 420;
@@ -906,8 +1272,7 @@
 
             // 1. Frame 0-7: Shaking del panariello con bussolotti colorati delle discipline
             for (let f = 0; f < 8; f++) {
-                octx.fillStyle = '#ffffff';
-                octx.fillRect(0, 0, W, H);
+                disegnaSfondoCanvas(octx, W, H);
 
                 // Logo in alto
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
@@ -974,8 +1339,7 @@
             const scaleSteps = [0.65, 0.88, 1.0, 1.0, 1.0];
             for (let s = 0; s < scaleSteps.length; s++) {
                 const sc = scaleSteps[s];
-                octx.fillStyle = '#ffffff';
-                octx.fillRect(0, 0, W, H);
+                disegnaSfondoCanvas(octx, W, H);
 
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
                     const lw = 150;

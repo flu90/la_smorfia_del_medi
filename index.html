@@ -82,14 +82,16 @@
         }
 
         /* Immagine di sfondo forzata a 100% larghezza x 100% altezza viewport su ogni smartphone */
-        #sfondo-viewport {
+        #sfondo-viewport,
+        #sfondo-viewport svg {
             position: fixed;
             inset: 0;
-            width: 100vw;
-            height: 100dvh;
+            width: 100vw !important;
+            height: 100dvh !important;
             object-fit: fill;
             pointer-events: none;
             z-index: 0;
+            display: block;
         }
 
         /* Canvas a tutto schermo per i bussolotti delle discipline ('buss_disciplina') */
@@ -151,7 +153,9 @@
 <body class="flex flex-col items-center justify-between antialiased">
 
     <!-- Sfondo SVG adattato forzatamente al 100% x 100% della viewport -->
-    <img id="sfondo-viewport" src="sfondo.svg" alt="" aria-hidden="true" />
+    <div id="sfondo-viewport" aria-hidden="true">
+        <img id="sfondo-viewport-img" src="sfondo.svg" alt="" class="w-full h-full object-fill" />
+    </div>
 
     <!-- Canvas bussolotti discipline ('buss_disciplina') -->
     <canvas id="fx-canvas"></canvas>
@@ -1659,7 +1663,26 @@
             requestAnimationFrame(animaCanvas);
         }
 
+        // Forza preserveAspectRatio="none" sull'SVG di sfondo in modo che si adatti realmente al 100% x 100% dello schermo
+        async function forzaSfondoFullStretch() {
+            try {
+                const res = await fetch('sfondo.svg');
+                if (!res.ok) return;
+                let svgText = await res.text();
+                if (/preserveAspectRatio\s*=/i.test(svgText)) {
+                    svgText = svgText.replace(/preserveAspectRatio\s*=\s*["'][^"']*["']/i, 'preserveAspectRatio="none"');
+                } else {
+                    svgText = svgText.replace(/<svg\b/i, '<svg preserveAspectRatio="none"');
+                }
+                const wrapper = document.getElementById('sfondo-viewport');
+                if (wrapper && svgText.includes('<svg')) {
+                    wrapper.innerHTML = svgText;
+                }
+            } catch (e) {}
+        }
+
         window.onload = function () {
+            forzaSfondoFullStretch();
             animaCanvas();
         };
     </script>

@@ -852,7 +852,271 @@
 
         const richiedePermessoIOS = (
             typeof DeviceMotionEvent !== 'undefined' &&
-// ... existing code ... -->
+            typeof DeviceMotionEvent.requestPermission === 'function'
+        );
+
+        let sensoriAttivi = false;
+
+        // Pulsante "Attiva i sensori": sblocca iOS o attiva/avvia su Android e desktop
+        btnAttivaSensori.addEventListener('click', async () => {
+            if (richiedePermessoIOS) {
+                try {
+                    const risposta = await DeviceMotionEvent.requestPermission();
+                    if (risposta === 'granted') {
+                        attivaAscoltoSensori();
+                        btnAttivaSensori.classList.add('hidden');
+                        invitoTitolo.textContent = "Scuoti lo smartphone";
+                        impulsoPanariello(20, null, true);
+                    } else {
+                        btnAttivaSensori.classList.add('hidden');
+                        avviaMescolamentoAutomatico();
+                    }
+                } catch (err) {
+                    btnAttivaSensori.classList.add('hidden');
+                    avviaMescolamentoAutomatico();
+                }
+            } else {
+                attivaAscoltoSensori();
+                btnAttivaSensori.classList.add('hidden');
+                invitoTitolo.textContent = "Scuoti lo smartphone";
+                impulsoPanariello(20, null, true);
+            }
+        });
+
+        function attivaAscoltoSensori() {
+            if (sensoriAttivi) return;
+            sensoriAttivi = true;
+            if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+                window.addEventListener('devicemotion', gestisciMovimentoDispositivo, { passive: true });
+            }
+            if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
+                window.addEventListener('deviceorientation', gestisciOrientamentoDispositivo, { passive: true });
+            }
+        }
+
+        if (!richiedePermessoIOS) {
+            attivaAscoltoSensori();
+        }
+
+        let lastAcc = { x: null, y: null, z: null };
+        const SOGLIA_SCUOTIMENTO = 8.5;
+
+        function gestisciMovimentoDispositivo(event) {
+            const acc = event.accelerationIncludingGravity || event.acceleration;
+            if (!acc || (acc.x === null && acc.y === null && acc.z === null)) return;
+
+            const ax = acc.x ?? 0;
+            const ay = acc.y ?? 0;
+            const az = acc.z ?? 0;
+
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
+
+            if (lastAcc.x !== null) {
+                const deltaX = Math.abs(ax - lastAcc.x);
+                const deltaY = Math.abs(ay - lastAcc.y);
+                const deltaZ = Math.abs(az - lastAcc.z);
+                const intensita = deltaX + deltaY + deltaZ;
+
+                if (intensita > SOGLIA_SCUOTIMENTO) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 85) {
+                        lastShakeTime = now;
+                        btnAttivaSensori.classList.add('hidden');
+                        const boost = Math.min(20, Math.max(10, (intensita - SOGLIA_SCUOTIMENTO) * 0.95));
+                        impulsoPanariello(boost, ax, true);
+                    }
+                }
+            }
+
+            lastAcc = { x: ax, y: ay, z: az };
+        }
+
+        let lastOri = { beta: null, gamma: null };
+        function gestisciOrientamentoDispositivo(event) {
+            if (event.beta === null || event.gamma === null) return;
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
+
+            if (lastOri.beta !== null && lastOri.gamma !== null) {
+                const dBeta = Math.abs(event.beta - lastOri.beta);
+                const dGamma = Math.abs(event.gamma - lastOri.gamma);
+                if ((dBeta + dGamma) > 14) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 115) {
+                        lastShakeTime = now;
+                        btnAttivaSensori.classList.add('hidden');
+                        impulsoPanariello(11, event.gamma * 0.25, true);
+                    }
+                }
+            }
+
+            lastOri = { beta: event.beta, gamma: event.gamma };
+        }
+
+        function impulsoPanariello(incrementoEnergia, direzioneX = null, conBussolotti = true) {
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
+            statoApp = 'MESCOLAMENTO';
+
+            energia = Math.min(100, energia + incrementoEnergia);
+            invitoTitolo.textContent = "Continua a scuotere...";
+
+            const angolo = direzioneX !== null
+                ? Math.max(-13, Math.min(13, direzioneX * 1.4))
+                : (Math.random() > 0.5 ? 10 : -10);
+            const offsetY = -Math.min(10, incrementoEnergia * 0.45);
+
+            panarielloVisual.style.transition = 'transform 0.14s ease-out';
+            panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
+
+            clearTimeout(panarielloVisual._resetTimer);
+            panarielloVisual._resetTimer = setTimeout(() => {
+                if (statoApp !== 'ESTRATTO') {
+                    panarielloVisual.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
+                }
+            }, 150);
+
+            if (conBussolotti) {
+                const quantita = energia >= 80 ? 4 : 2;
+                emettiBussolottiDiscipline(quantita);
+            }
+
+            const now = performance.now();
+            if ('vibrate' in navigator && now - lastVibrateTime > 130) {
+                lastVibrateTime = now;
+                try { navigator.vibrate(25); } catch (e) {}
+            }
+
+            if (energia >= 100) {
+                avviaSciaFinalePrimaDiEstrarre();
+            }
+        }
+
+        function avviaSciaFinalePrimaDiEstrarre() {
+            if (statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
+            statoApp = 'SCIA_FINALE';
+
+            clearInterval(autoTapInterval);
+            autoTapInterval = null;
+
+            invitoTitolo.textContent = "Estrazione in corso...";
+
+            let passiScia = 0;
+            clearInterval(sciaInterval);
+            sciaInterval = setInterval(() => {
+                passiScia++;
+                const angoloResiduo = (passiScia % 2 === 0 ? 1 : -1) * Math.max(2, 9 - passiScia);
+                panarielloVisual.style.transition = 'transform 0.16s ease-out';
+                panarielloVisual.style.transform = `rotate(${angoloResiduo}deg) translateY(-4px)`;
+                emettiBussolottiDiscipline(3);
+            }, 190);
+
+            clearTimeout(estrazioneTimer);
+            estrazioneTimer = setTimeout(() => {
+                clearInterval(sciaInterval);
+                sciaInterval = null;
+                panarielloVisual.style.transition = 'transform 0.25s ease-out';
+                panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
+                avviaUscitaNumeroDalPanariello();
+            }, 1350);
+        }
+
+        function avviaControlloInerzia() {
+            clearInterval(decayInterval);
+            decayInterval = setInterval(() => {
+                if (statoApp === 'MESCOLAMENTO' && energia > 0 && !autoTapInterval) {
+                    const now = performance.now();
+                    if (now - lastShakeTime > 420) {
+                        if (energia >= 35) {
+                            avviaSciaFinalePrimaDiEstrarre();
+                        } else {
+                            energia = Math.max(0, energia - 4);
+                            if (energia === 0) {
+                                statoApp = 'PRONTO';
+                                invitoTitolo.textContent = "Scuoti lo smartphone";
+                            }
+                        }
+                    }
+                }
+            }, 140);
+        }
+        avviaControlloInerzia();
+
+        function avviaMescolamentoAutomatico() {
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || autoTapInterval) return;
+
+            autoTapInterval = setInterval(() => {
+                if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') {
+                    clearInterval(autoTapInterval);
+                    autoTapInterval = null;
+                    return;
+                }
+                impulsoPanariello(15, null, true);
+            }, 150);
+        }
+
+        panarielloBtn.addEventListener('click', () => {
+            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
+            btnAttivaSensori.classList.add('hidden');
+            avviaMescolamentoAutomatico();
+        });
+
+        function estraiNumeroCasuale() {
+            let n;
+            do {
+                n = Math.floor(Math.random() * 90) + 1;
+            } while (n === lastNumber);
+            lastNumber = n;
+            return n;
+        }
+
+        function avviaUscitaNumeroDalPanariello() {
+            if (statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
+            statoApp = 'USCITA_NUMERO';
+
+            const numeroEstratto = estraiNumeroCasuale();
+            numeroEmergente.textContent = numeroEstratto;
+
+            bussolottoEmergente.classList.remove('hidden');
+            bussolottoEmergente.style.transition = 'none';
+            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';
+            bussolottoEmergente.style.opacity = '1';
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    bussolottoEmergente.style.transition = 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+                    bussolottoEmergente.style.transform = 'translate(-50%, -145px) scale(1.18)';
+                });
+            });
+
+            clearTimeout(uscitaTimer);
+            uscitaTimer = setTimeout(() => {
+                completaEstrazione(numeroEstratto);
+            }, 950);
+        }
+
+        function completaEstrazione(numeroEstratto) {
+            if (statoApp === 'ESTRATTO') return;
+            statoApp = 'ESTRATTO';
+
+            clearInterval(autoTapInterval);
+            autoTapInterval = null;
+            clearInterval(sciaInterval);
+            sciaInterval = null;
+
+            if ('vibrate' in navigator) {
+                try { navigator.vibrate([45, 50, 80]); } catch (e) {}
+            }
+
+            faseEstrazione.classList.add('hidden');
+            bussolottiVolanti = [];
+            ctx.clearRect(0, 0, cw, ch);
+
+            numeroCorrente.textContent = numeroEstratto;
+            const info = getNumeroInfo(numeroEstratto);
+            nomeSmorfiaNapoletana.textContent = info.smorfia;
+            titoloSmorfia.innerHTML = info.titolo.replace(/\n/g, '<br>');
+            descrizioneSmorfia.textContent = info.descrizione;
+
             socialShareFeedback.classList.add('hidden');
             socialShareFeedback.textContent = '';
 
@@ -865,7 +1129,23 @@
         }
 
         function resetEstrazione() {
-// ... existing code ... -->
+            clearInterval(sciaInterval);
+            clearTimeout(estrazioneTimer);
+            clearTimeout(uscitaTimer);
+            clearInterval(autoTapInterval);
+            sciaInterval = null;
+            estrazioneTimer = null;
+            uscitaTimer = null;
+            autoTapInterval = null;
+
+            statoApp = 'PRONTO';
+            energia = 0;
+            bussolottiVolanti = [];
+            ctx.clearRect(0, 0, cw, ch);
+
+            schedaRisultato.classList.add('hidden');
+            schedaRisultato.classList.remove('card-visible');
+
             bussolottoEmergente.classList.add('hidden');
             bussolottoEmergente.style.transition = 'none';
             bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';

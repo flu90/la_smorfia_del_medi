@@ -147,11 +147,11 @@
     <!-- Canvas bussolotti discipline ('buss_disciplina') -->
     <canvas id="fx-canvas"></canvas>
 
-    <!-- Contenitore fluido senza bordi né riquadri -->
-    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-5 flex flex-col items-center justify-between">
+    <!-- Contenitore fluido senza bordi né riquadri con margini verticali ampi per restare nell'area bianca dello sfondo -->
+    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-12 sm:py-16 flex flex-col items-center justify-between">
 
-        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE -->
-        <header class="w-full flex flex-col items-center text-center pt-1">
+        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE (posizionato più in basso rispetto al bordo verde superiore) -->
+        <header class="w-full flex flex-col items-center text-center pt-5 sm:pt-7">
             <div class="w-full max-w-[170px] sm:max-w-[195px] flex items-center justify-center">
                 <img
                     id="logo-medi-img"
@@ -170,12 +170,12 @@
             <div id="fase-estrazione" class="w-full flex flex-col items-center justify-center">
 
                 <!-- Invito pulito -->
-                <div id="invito-box" class="flex flex-col items-center text-center mb-4">
-                    <p id="invito-titolo" class="text-lg sm:text-xl font-extrabold text-black leading-snug mb-2.5">
+                <div id="invito-box" class="flex flex-col items-center text-center mb-3 sm:mb-4">
+                    <p id="invito-titolo" class="text-lg sm:text-xl font-extrabold text-black leading-snug mb-2">
                         Scuoti lo smartphone
                     </p>
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-magentaInvito text-white flex items-center justify-center mb-2.5">
-                        <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <div class="w-15 h-15 sm:w-20 sm:h-20 rounded-2xl bg-magentaInvito text-white flex items-center justify-center mb-2">
+                        <svg class="w-9 h-9 sm:w-12 sm:h-12 animate-phone-shake" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <rect x="7" y="2" width="10" height="20" rx="2.5" ry="2.5"/>
                             <line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-width="2.6"/>
                         </svg>
@@ -186,7 +186,7 @@
                 </div>
 
                 <!-- Panariello (retro z-10 + bussolotto emergente z-[15] + fronte z-20) -->
-                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[360px] h-[390px] sm:w-[410px] sm:h-[440px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
+                <button id="panariello-btn" type="button" aria-label="Scuoti o tocca il panariello" class="relative w-[330px] h-[340px] sm:w-[400px] sm:h-[410px] max-w-full flex items-end justify-center focus:outline-none cursor-pointer select-none bg-transparent border-0 p-0">
                     <div id="panariello-visual" class="relative w-full h-full flex items-end justify-center">
                         <!-- Retro panariello -->
                         <img
@@ -194,7 +194,7 @@
                             src="panariello_retro.png"
                             alt=""
                             aria-hidden="true"
-                            class="pointer-events-none select-none absolute bottom-0 z-10 w-[350px] sm:w-[390px] max-w-full h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-10 w-[320px] sm:w-[380px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
 
@@ -202,7 +202,7 @@
                         <div
                             id="bussolotto-emergente"
                             aria-hidden="true"
-                            class="hidden pointer-events-none select-none absolute bottom-[120px] left-1/2 -translate-x-1/2 z-[15] w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center"
+                            class="hidden pointer-events-none select-none absolute bottom-[110px] left-1/2 -translate-x-1/2 z-[15] w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center"
                         >
                             <img
                                 id="buss-emergente-img"
@@ -226,7 +226,7 @@
                             id="panariello-fronte-img"
                             src="panariello_fronte.png"
                             alt="Panariello della tombola"
-                            class="pointer-events-none select-none absolute bottom-0 z-20 w-[350px] sm:w-[390px] max-w-full h-auto object-contain"
+                            class="pointer-events-none select-none absolute bottom-0 z-20 w-[320px] sm:w-[380px] max-w-full h-auto object-contain"
                             onerror="this.style.display='none'"
                         />
                     </div>
@@ -309,8 +309,8 @@
 
         </main>
 
-        <!-- 3. FOOTER IN BASSO AL CENTRO COME ULTIMO ELEMENTO -->
-        <footer class="w-full text-center pt-2 pb-1 text-xs text-stone-800 leading-relaxed flex flex-col items-center">
+        <!-- 3. FOOTER IN BASSO AL CENTRO (posizionato più in alto rispetto al bordo verde inferiore) -->
+        <footer class="w-full text-center pt-2 pb-6 sm:pb-8 text-xs text-stone-800 leading-relaxed flex flex-col items-center">
             <p class="font-bold text-black">Istituto Tecnico Industriale "Enrico Medi"</p>
             <p class="text-stone-600 font-medium">A cura della VD Grafica e comunicazione</p>
         </footer>

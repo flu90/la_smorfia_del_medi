@@ -69,7 +69,7 @@
     </script>
 
     <style>
-        /* SFONDO DEFINITIVO 'sfondo.svg' A TUTTO SCHERMO (con fallback bianco pulito) */
+        /* SFONDO DEFINITIVO 'sfondo.svg' INTERO A SCHERMO (senza tagliare i bordi verdi) */
         html, body {
             margin: 0;
             padding: 0;
@@ -77,7 +77,7 @@
             min-height: 100dvh;
             background-color: #ffffff;
             background-image: url('sfondo.svg');
-            background-size: cover;
+            background-size: contain;
             background-position: center center;
             background-repeat: no-repeat;
             background-attachment: fixed;
@@ -1233,12 +1233,15 @@
 
         async function generaGifEstrazione(numeroEstratto, infoNumero) {
             const workerUrl = await ottieniGifWorkerUrl();
-            const W = 405;
-            const H = 720;
+            // Risoluzione HD 9:16 (720x1280) per Storie Instagram/Facebook nitide su schermi Retina
+            const W = 720;
+            const H = 1280;
             const offCanvas = document.createElement('canvas');
             offCanvas.width = W;
             offCanvas.height = H;
             const octx = offCanvas.getContext('2d');
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = 'high';
 
             const logoImg = document.getElementById('logo-medi-img');
             const retroImg = document.getElementById('panariello-retro-img');
@@ -1247,7 +1250,7 @@
 
             const gif = new GIF({
                 workers: 2,
-                quality: 10,
+                quality: 4,
                 width: W,
                 height: H,
                 workerScript: workerUrl
@@ -1257,13 +1260,13 @@
             const particelle = Array.from({ length: 14 }, (_, idx) => {
                 const disc = immaginiDiscipline[idx % immaginiDiscipline.length];
                 const angolo = -Math.PI / 2 + ((idx % 7) - 3) * 0.24;
-                const vel = 9 + (idx % 4) * 2.5;
+                const vel = 16 + (idx % 4) * 4.5;
                 return {
-                    x: W / 2 + ((idx % 5) - 2) * 14,
-                    y: 330,
+                    x: W / 2 + ((idx % 5) - 2) * 25,
+                    y: 586,
                     vx: Math.cos(angolo) * vel,
-                    vy: Math.sin(angolo) * vel - 4.5,
-                    r: 15 + (idx % 3) * 3,
+                    vy: Math.sin(angolo) * vel - 8,
+                    r: 27 + (idx % 3) * 5,
                     rot: idx * 28,
                     disc
                 };
@@ -1275,32 +1278,32 @@
             for (let f = 0; f < 8; f++) {
                 disegnaSfondoCanvas(octx, W, H);
 
-                // Logo in alto dentro l'area bianca (ridotto del 25%: 112px)
+                // Logo in alto dentro l'area bianca (ridotto del 25% rispetto all'originale)
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 112;
+                    const lw = 198;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 74, lw, Math.min(32, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 132, lw, Math.min(58, lh));
                 }
 
                 octx.fillStyle = '#be1622';
-                octx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+                octx.font = '700 25px "Plus Jakarta Sans", sans-serif';
                 octx.textAlign = 'center';
-                octx.fillText('LA TOMBOLA DEL MEDI • OPEN DAY', W / 2, 134);
+                octx.fillText('LA TOMBOLA DEL MEDI • OPEN DAY', W / 2, 238);
 
                 const ang = (angoliShake[f] * Math.PI) / 180;
-                const pw = 240;
-                const ph = 250;
+                const pw = 426;
+                const ph = 444;
 
                 // Retro panariello
                 octx.save();
-                octx.translate(W / 2, 420);
+                octx.translate(W / 2, 746);
                 octx.rotate(ang);
                 if (retroImg && retroImg.complete && retroImg.naturalWidth > 0) {
                     octx.drawImage(retroImg, -pw / 2, -ph / 2, pw, ph);
                 } else {
                     octx.fillStyle = '#d99b52';
                     octx.beginPath();
-                    octx.ellipse(0, 15, 95, 95, 0, 0, Math.PI * 2);
+                    octx.ellipse(0, 26, 168, 168, 0, 0, Math.PI * 2);
                     octx.fill();
                 }
                 octx.restore();
@@ -1310,7 +1313,7 @@
                     if (idx <= f * 2 + 2) {
                         p.x += p.vx;
                         p.y += p.vy;
-                        p.vy += 1.65;
+                        p.vy += 2.9;
                         p.rot += 18;
                         octx.save();
                         octx.translate(p.x, p.y);
@@ -1322,7 +1325,7 @@
 
                 // Fronte panariello
                 octx.save();
-                octx.translate(W / 2, 420);
+                octx.translate(W / 2, 746);
                 octx.rotate(ang);
                 if (fronteImg && fronteImg.complete && fronteImg.naturalWidth > 0) {
                     octx.drawImage(fronteImg, -pw / 2, -ph / 2, pw, ph);
@@ -1330,8 +1333,8 @@
                 octx.restore();
 
                 octx.fillStyle = '#57534e';
-                octx.font = '600 12.5px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 72);
+                octx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 128);
 
                 gif.addFrame(offCanvas, { copy: true, delay: 110 });
             }
@@ -1343,15 +1346,15 @@
                 disegnaSfondoCanvas(octx, W, H);
 
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 112;
+                    const lw = 198;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 74, lw, Math.min(32, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 132, lw, Math.min(58, lh));
                 }
 
                 // Bussolotto centrale con numero
                 const cx = W / 2;
-                const cy = s === 0 ? 310 : 250;
-                const rBuss = 74 * sc;
+                const cy = s === 0 ? 550 : 444;
+                const rBuss = 132 * sc;
 
                 octx.save();
                 octx.translate(cx, cy);
@@ -1373,51 +1376,51 @@
                 }
 
                 octx.fillStyle = 'rgb(223, 35, 35)';
-                octx.font = `800 ${Math.round(62 * sc)}px "Besley", Georgia, serif`;
+                octx.font = `800 ${Math.round(110 * sc)}px "Besley", Georgia, serif`;
                 octx.textAlign = 'center';
                 octx.textBaseline = 'middle';
-                octx.fillText(String(numeroEstratto), 0, 3 * sc);
+                octx.fillText(String(numeroEstratto), 0, 5 * sc);
                 octx.restore();
 
                 // Testi della Smorfia nei frame finali con ampi margini laterali dentro l'area bianca
                 if (s >= 2) {
-                    const larghezzaMaxTesto = W - 116; // 58px di margine per lato
+                    const larghezzaMaxTesto = W - 206; // 103px di margine per lato
                     octx.textBaseline = 'alphabetic';
                     octx.textAlign = 'center';
 
                     octx.fillStyle = '#be1622';
-                    octx.font = '800 12.5px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '800 22px "Plus Jakarta Sans", sans-serif';
                     const righeSmorfia = spezzaTestoCanvas(octx, infoNumero.smorfia.toUpperCase(), larghezzaMaxTesto);
-                    let yCursor = 365;
+                    let yCursor = 648;
                     righeSmorfia.slice(0, 2).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 17;
+                        yCursor += 30;
                     });
 
                     octx.fillStyle = '#000000';
-                    octx.font = '800 21px "Playfair Display", Georgia, serif';
+                    octx.font = '800 37px "Playfair Display", Georgia, serif';
                     const righeTitolo = spezzaTestoCanvas(octx, infoNumero.titolo, larghezzaMaxTesto);
-                    yCursor += 12;
+                    yCursor += 22;
                     righeTitolo.slice(0, 2).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 26;
+                        yCursor += 46;
                     });
 
                     octx.fillStyle = '#292524';
-                    octx.font = '400 13px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '400 23px "Plus Jakarta Sans", sans-serif';
                     const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, larghezzaMaxTesto);
-                    yCursor += 8;
+                    yCursor += 14;
                     righeDesc.slice(0, 6).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 18;
+                        yCursor += 32;
                     });
                 }
 
                 octx.textBaseline = 'alphabetic';
                 octx.textAlign = 'center';
                 octx.fillStyle = '#57534e';
-                octx.font = '600 11.5px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 72);
+                octx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 128);
 
                 gif.addFrame(offCanvas, { copy: true, delay: s === 4 ? 1800 : 140 });
             }

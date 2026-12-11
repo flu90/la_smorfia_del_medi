@@ -69,21 +69,27 @@
     </script>
 
     <style>
-        /* SFONDO DEFINITIVO 'sfondo.svg' ADATTATO A PIENO SCHERMO (100% 100%) SU BASE VERDE #104c0f */
+        /* SFONDO DEFINITIVO 'sfondo.svg' ADATTATO A PIENO SCHERMO SU BASE VERDE #104c0f */
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             min-height: 100dvh;
             background-color: #104c0f;
-            background-image: url('sfondo.svg');
-            background-size: 100% 100%;
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
             color: #000000;
             overflow-x: hidden;
             touch-action: manipulation;
+        }
+
+        /* Immagine di sfondo forzata a 100% larghezza x 100% altezza viewport su ogni smartphone */
+        #sfondo-viewport {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            object-fit: fill;
+            pointer-events: none;
+            z-index: 0;
         }
 
         /* Canvas a tutto schermo per i bussolotti delle discipline ('buss_disciplina') */
@@ -143,6 +149,9 @@
     </style>
 </head>
 <body class="flex flex-col items-center justify-between antialiased">
+
+    <!-- Sfondo SVG adattato forzatamente al 100% x 100% della viewport -->
+    <img id="sfondo-viewport" src="sfondo.svg" alt="" aria-hidden="true" />
 
     <!-- Canvas bussolotti discipline ('buss_disciplina') -->
     <canvas id="fx-canvas"></canvas>

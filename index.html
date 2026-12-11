@@ -69,13 +69,13 @@
     </script>
 
     <style>
-        /* SFONDO DEFINITIVO 'sfondo.svg' INTERO A SCHERMO (senza tagliare i bordi verdi) */
+        /* SFONDO DEFINITIVO 'sfondo.svg' INTERO A SCHERMO CON BASE VERDE #006633 PER RACCORDARE I BORDI SU OGNI SCHERMO */
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             min-height: 100dvh;
-            background-color: #ffffff;
+            background-color: #006633;
             background-image: url('sfondo.svg');
             background-size: contain;
             background-position: center center;
@@ -147,12 +147,12 @@
     <!-- Canvas bussolotti discipline ('buss_disciplina') -->
     <canvas id="fx-canvas"></canvas>
 
-    <!-- Contenitore fluido senza bordi né riquadri con margini verticali ampi per restare nell'area bianca dello sfondo -->
-    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-6 py-12 sm:py-16 flex flex-col items-center justify-between">
+    <!-- Contenitore fluido con margini verticali ed orizzontali calibrati per restare nell'area bianca interna dello sfondo -->
+    <div class="relative z-10 w-full max-w-6xl min-h-[100dvh] mx-auto px-8 py-16 sm:py-20 flex flex-col items-center justify-between">
 
-        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE (ridotto del 25% e posizionato più in basso rispetto al bordo verde superiore) -->
-        <header class="w-full flex flex-col items-center text-center pt-5 sm:pt-7">
-            <div class="w-full max-w-[128px] sm:max-w-[146px] flex items-center justify-center">
+        <!-- 1. HEADER PULITO: SOLO LOGO ORIGINALE (posizionato più in basso rispetto al bordo verde superiore) -->
+        <header class="w-full flex flex-col items-center text-center pt-10 sm:pt-12">
+            <div class="w-full max-w-[124px] sm:max-w-[140px] flex items-center justify-center">
                 <img
                     id="logo-medi-img"
                     src="logo_medi.svg"
@@ -233,10 +233,10 @@
                 </button>
             </div>
 
-            <!-- FASE B: RISULTATO FINALE PULITO -->
-            <section id="scheda-risultato" class="hidden w-full max-w-lg flex flex-col items-center text-center px-2">
+            <!-- FASE B: RISULTATO FINALE PULITO (casella stretta per non accavallarsi ai bordi verdi laterali) -->
+            <section id="scheda-risultato" class="hidden w-full max-w-[270px] sm:max-w-[315px] flex flex-col items-center text-center px-1">
                 <!-- Bussolotto 'buss.svg' ingrandito al centro con numero in rosso RGB e font Job Clarendon Bold -->
-                <div class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center mb-4 select-none">
+                <div class="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center mb-3 select-none">
                     <img
                         id="buss-img"
                         src="buss.svg"
@@ -249,28 +249,28 @@
                         <circle cx="100" cy="100" r="91" fill="#df2323"/>
                         <circle cx="100" cy="100" r="71" fill="#fbcba2"/>
                     </svg>
-                    <span id="numero-corrente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-6xl sm:text-7xl leading-none tracking-tight pointer-events-none">
+                    <span id="numero-corrente" class="numero-bussolotto-clarendon absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl leading-none tracking-tight pointer-events-none">
                         --
                     </span>
                 </div>
 
                 <!-- 1. Nome tradizionale della Smorfia napoletana -->
-                <p id="nome-smorfia-napoletana" class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-magentaInvito mb-1">
+                <p id="nome-smorfia-napoletana" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-magentaInvito mb-1">
                     Natale
                 </p>
 
                 <!-- 2. Titolo scelto dagli studenti -->
-                <h2 id="titolo-smorfia" class="font-serif text-2xl sm:text-3xl font-extrabold text-black leading-tight mb-2.5">
+                <h2 id="titolo-smorfia" class="font-serif text-xl sm:text-2xl font-extrabold text-black leading-tight mb-2">
                     Titolo del numero
                 </h2>
 
                 <!-- 3. Sottotitolo (descrizione degli studenti) -->
-                <p id="descrizione-smorfia" class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4 max-w-md">
+                <p id="descrizione-smorfia" class="text-stone-800 text-xs sm:text-sm leading-relaxed mb-3 w-full">
                     Descrizione del numero estratto...
                 </p>
 
                 <!-- 4. Testo generico comune con ringraziamenti e link Open Day -->
-                <p id="testo-generico-comune" class="text-stone-600 text-xs sm:text-sm font-medium leading-relaxed mb-6 max-w-md">
+                <p id="testo-generico-comune" class="text-stone-600 text-[11px] sm:text-xs font-medium leading-relaxed mb-4 w-full">
                     Grazie per aver giocato con noi all'Open Day dell'ITI "Enrico Medi"! Scopri i nostri 4 indirizzi, i laboratori e le date dei mini-stage nella sezione
                     <a href="https://www.itimedi.edu.it/documento/orientaamento-in-entrata/" target="_blank" rel="noopener noreferrer" class="text-magentaInvito font-bold underline">
                         Orientamento in entrata
@@ -279,30 +279,30 @@
                 </p>
 
                 <!-- 5. Invito in corsivo e icone Facebook / Instagram per condividere la GIF dell'estrazione -->
-                <div id="social-share-box" class="w-full flex flex-col items-center mb-5">
-                    <p class="italic text-xs sm:text-sm text-stone-700 mb-2.5">
+                <div id="social-share-box" class="w-full flex flex-col items-center mb-4">
+                    <p class="italic text-[11px] sm:text-xs text-stone-700 mb-2">
                         Condividi sui tuoi social il numero estratto
                     </p>
-                    <div class="flex items-center justify-center gap-4">
+                    <div class="flex items-center justify-center gap-3.5">
                         <!-- Icona Facebook -->
-                        <button id="btn-share-facebook" type="button" aria-label="Condividi su Facebook" class="w-11 h-11 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
+                        <button id="btn-share-facebook" type="button" aria-label="Condividi su Facebook" class="w-10 h-10 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
                             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
                             </svg>
                         </button>
 
                         <!-- Icona Instagram -->
-                        <button id="btn-share-instagram" type="button" aria-label="Condividi su Instagram" class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
+                        <button id="btn-share-instagram" type="button" aria-label="Condividi su Instagram" class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
                             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                             </svg>
                         </button>
                     </div>
-                    <p id="social-share-feedback" class="hidden text-xs font-semibold text-magentaInvito mt-2"></p>
+                    <p id="social-share-feedback" class="hidden text-[11px] font-semibold text-magentaInvito mt-1.5"></p>
                 </div>
 
                 <!-- Pulsante "Estrai un altro numero" in rosso -->
-                <button id="btn-estrai-altro" type="button" class="bg-rossoBuss text-white font-semibold text-sm py-3 px-7 rounded-xl cursor-pointer active:scale-95 transition">
+                <button id="btn-estrai-altro" type="button" class="bg-rossoBuss text-white font-semibold text-xs sm:text-sm py-2.5 px-6 rounded-xl cursor-pointer active:scale-95 transition">
                     Estrai un altro numero
                 </button>
             </section>
@@ -310,7 +310,7 @@
         </main>
 
         <!-- 3. FOOTER IN BASSO AL CENTRO (posizionato più in alto rispetto al bordo verde inferiore) -->
-        <footer class="w-full text-center pt-2 pb-6 sm:pb-8 text-xs text-stone-800 leading-relaxed flex flex-col items-center">
+        <footer class="w-full text-center pt-2 pb-10 sm:pb-12 text-xs text-stone-800 leading-relaxed flex flex-col items-center">
             <p class="font-bold text-black">Istituto Tecnico Industriale "Enrico Medi"</p>
             <p class="text-stone-600 font-medium">A cura della VD Grafica e comunicazione</p>
         </footer>
@@ -745,7 +745,7 @@
             },
             84: {
                 smorfia: "'A cchiesa",
-                titolo: "Via Buongiovanni 84 — Il cuore pulsante del Medi!",
+                titolo: "Via Buongiovanni 84\nIl cuore pulsante del Medi!",
                 descrizione: "Segnati questo numero civico a San Giorgio a Cremano: è l'indirizzo di una scuola aperta, accogliente e pronta a diventare la tua seconda casa!"
             },
             85: {
@@ -1126,7 +1126,7 @@
             numeroCorrente.textContent = numeroEstratto;
             const info = getNumeroInfo(numeroEstratto);
             nomeSmorfiaNapoletana.textContent = info.smorfia;
-            titoloSmorfia.textContent = info.titolo;
+            titoloSmorfia.innerHTML = info.titolo.replace(/\n/g, '<br>');
             descrizioneSmorfia.textContent = info.descrizione;
 
             [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, socialShareBox, btnEstraiAltro].forEach((el, idx) => {
@@ -1233,9 +1233,9 @@
 
         async function generaGifEstrazione(numeroEstratto, infoNumero) {
             const workerUrl = await ottieniGifWorkerUrl();
-            // Risoluzione HD 9:16 (720x1280) per Storie Instagram/Facebook nitide su schermi Retina
-            const W = 720;
-            const H = 1280;
+            // Risoluzione piena Full HD 9:16 (1080x1920) per massima nitidezza su Storie Instagram/Facebook
+            const W = 1080;
+            const H = 1920;
             const offCanvas = document.createElement('canvas');
             offCanvas.width = W;
             offCanvas.height = H;
@@ -1250,7 +1250,7 @@
 
             const gif = new GIF({
                 workers: 2,
-                quality: 4,
+                quality: 1,
                 width: W,
                 height: H,
                 workerScript: workerUrl
@@ -1260,13 +1260,13 @@
             const particelle = Array.from({ length: 14 }, (_, idx) => {
                 const disc = immaginiDiscipline[idx % immaginiDiscipline.length];
                 const angolo = -Math.PI / 2 + ((idx % 7) - 3) * 0.24;
-                const vel = 16 + (idx % 4) * 4.5;
+                const vel = 24 + (idx % 4) * 6.5;
                 return {
-                    x: W / 2 + ((idx % 5) - 2) * 25,
-                    y: 586,
+                    x: W / 2 + ((idx % 5) - 2) * 38,
+                    y: 880,
                     vx: Math.cos(angolo) * vel,
-                    vy: Math.sin(angolo) * vel - 8,
-                    r: 27 + (idx % 3) * 5,
+                    vy: Math.sin(angolo) * vel - 12,
+                    r: 40 + (idx % 3) * 8,
                     rot: idx * 28,
                     disc
                 };
@@ -1278,32 +1278,32 @@
             for (let f = 0; f < 8; f++) {
                 disegnaSfondoCanvas(octx, W, H);
 
-                // Logo in alto dentro l'area bianca (ridotto del 25% rispetto all'originale)
+                // Logo in alto dentro l'area bianca (ridotto del 25%)
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 198;
+                    const lw = 296;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 132, lw, Math.min(58, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 198, lw, Math.min(86, lh));
                 }
 
                 octx.fillStyle = '#be1622';
-                octx.font = '700 25px "Plus Jakarta Sans", sans-serif';
+                octx.font = '800 38px "Plus Jakarta Sans", sans-serif';
                 octx.textAlign = 'center';
-                octx.fillText('LA TOMBOLA DEL MEDI • OPEN DAY', W / 2, 238);
+                octx.fillText('LA SMORFIA DEL MEDI', W / 2, 358);
 
                 const ang = (angoliShake[f] * Math.PI) / 180;
-                const pw = 426;
-                const ph = 444;
+                const pw = 640;
+                const ph = 666;
 
                 // Retro panariello
                 octx.save();
-                octx.translate(W / 2, 746);
+                octx.translate(W / 2, 1120);
                 octx.rotate(ang);
                 if (retroImg && retroImg.complete && retroImg.naturalWidth > 0) {
                     octx.drawImage(retroImg, -pw / 2, -ph / 2, pw, ph);
                 } else {
                     octx.fillStyle = '#d99b52';
                     octx.beginPath();
-                    octx.ellipse(0, 26, 168, 168, 0, 0, Math.PI * 2);
+                    octx.ellipse(0, 38, 252, 252, 0, 0, Math.PI * 2);
                     octx.fill();
                 }
                 octx.restore();
@@ -1313,7 +1313,7 @@
                     if (idx <= f * 2 + 2) {
                         p.x += p.vx;
                         p.y += p.vy;
-                        p.vy += 2.9;
+                        p.vy += 4.3;
                         p.rot += 18;
                         octx.save();
                         octx.translate(p.x, p.y);
@@ -1325,7 +1325,7 @@
 
                 // Fronte panariello
                 octx.save();
-                octx.translate(W / 2, 746);
+                octx.translate(W / 2, 1120);
                 octx.rotate(ang);
                 if (fronteImg && fronteImg.complete && fronteImg.naturalWidth > 0) {
                     octx.drawImage(fronteImg, -pw / 2, -ph / 2, pw, ph);
@@ -1333,8 +1333,8 @@
                 octx.restore();
 
                 octx.fillStyle = '#57534e';
-                octx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 128);
+                octx.font = '600 32px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 192);
 
                 gif.addFrame(offCanvas, { copy: true, delay: 110 });
             }
@@ -1346,15 +1346,15 @@
                 disegnaSfondoCanvas(octx, W, H);
 
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 198;
+                    const lw = 296;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 132, lw, Math.min(58, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 198, lw, Math.min(86, lh));
                 }
 
                 // Bussolotto centrale con numero
                 const cx = W / 2;
-                const cy = s === 0 ? 550 : 444;
-                const rBuss = 132 * sc;
+                const cy = s === 0 ? 825 : 666;
+                const rBuss = 198 * sc;
 
                 octx.save();
                 octx.translate(cx, cy);
@@ -1376,51 +1376,53 @@
                 }
 
                 octx.fillStyle = 'rgb(223, 35, 35)';
-                octx.font = `800 ${Math.round(110 * sc)}px "Besley", Georgia, serif`;
+                octx.font = `800 ${Math.round(165 * sc)}px "Besley", Georgia, serif`;
                 octx.textAlign = 'center';
                 octx.textBaseline = 'middle';
-                octx.fillText(String(numeroEstratto), 0, 5 * sc);
+                octx.fillText(String(numeroEstratto), 0, 8 * sc);
                 octx.restore();
 
                 // Testi della Smorfia nei frame finali con ampi margini laterali dentro l'area bianca
                 if (s >= 2) {
-                    const larghezzaMaxTesto = W - 206; // 103px di margine per lato
+                    const larghezzaMaxTesto = W - 310; // 155px di margine per lato
                     octx.textBaseline = 'alphabetic';
                     octx.textAlign = 'center';
 
                     octx.fillStyle = '#be1622';
-                    octx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '800 32px "Plus Jakarta Sans", sans-serif';
                     const righeSmorfia = spezzaTestoCanvas(octx, infoNumero.smorfia.toUpperCase(), larghezzaMaxTesto);
-                    let yCursor = 648;
+                    let yCursor = 972;
                     righeSmorfia.slice(0, 2).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 30;
+                        yCursor += 44;
                     });
 
                     octx.fillStyle = '#000000';
-                    octx.font = '800 37px "Playfair Display", Georgia, serif';
-                    const righeTitolo = spezzaTestoCanvas(octx, infoNumero.titolo, larghezzaMaxTesto);
-                    yCursor += 22;
-                    righeTitolo.slice(0, 2).forEach((riga) => {
+                    octx.font = '800 54px "Playfair Display", Georgia, serif';
+                    const righeTitolo = infoNumero.titolo
+                        .split('\n')
+                        .flatMap((parte) => spezzaTestoCanvas(octx, parte, larghezzaMaxTesto));
+                    yCursor += 32;
+                    righeTitolo.slice(0, 3).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 46;
+                        yCursor += 68;
                     });
 
                     octx.fillStyle = '#292524';
-                    octx.font = '400 23px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '400 34px "Plus Jakarta Sans", sans-serif';
                     const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, larghezzaMaxTesto);
-                    yCursor += 14;
+                    yCursor += 20;
                     righeDesc.slice(0, 6).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 32;
+                        yCursor += 46;
                     });
                 }
 
                 octx.textBaseline = 'alphabetic';
                 octx.textAlign = 'center';
                 octx.fillStyle = '#57534e';
-                octx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 128);
+                octx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 192);
 
                 gif.addFrame(offCanvas, { copy: true, delay: s === 4 ? 1800 : 140 });
             }
@@ -1436,8 +1438,8 @@
             staGenerandoGif = true;
 
             const info = getNumeroInfo(lastNumber);
-            const titoloAttuale = titoloSmorfia.textContent.trim();
-            const testoCondivisione = `Ho estratto il numero ${lastNumber} (${info.smorfia}) — "${titoloAttuale}" alla Tombola dell'Open Day dell'ITI "Enrico Medi"! Scopri la scuola: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/`;
+            const titoloAttuale = info.titolo.replace(/\n/g, ' ');
+            const testoCondivisione = `🏫 All'Open Day dell'ITI "Enrico Medi" ho giocato a "la smorfia del Medi". Dal panariello ho estratto il ${lastNumber} — ${titoloAttuale}! 🚀 Vieni a provarci anche tu e visita la scuola su: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/ #OpenDay #ITIMedi #OrientamentoScolastico`;
 
             socialShareFeedback.classList.remove('hidden');
             socialShareFeedback.textContent = 'Creazione della GIF animata in corso...';
@@ -1445,17 +1447,17 @@
             try {
                 const gifBlob = await generaGifEstrazione(lastNumber, {
                     smorfia: info.smorfia,
-                    titolo: titoloAttuale,
+                    titolo: info.titolo,
                     descrizione: descrizioneSmorfia.textContent.trim()
                 });
-                const fileGif = new File([gifBlob], `tombola-medi-${lastNumber}.gif`, { type: 'image/gif' });
+                const fileGif = new File([gifBlob], `smorfia-del-medi-${lastNumber}.gif`, { type: 'image/gif' });
 
                 // 1. Su smartphone (iOS / Android): apre direttamente il menu nativo con il file GIF pronto da inviare alle Storie di Instagram o Facebook
                 if (navigator.canShare && navigator.canShare({ files: [fileGif] })) {
                     socialShareFeedback.textContent = `Seleziona ${piattaforma} (Storie o Post) per pubblicare la GIF...`;
                     await navigator.share({
                         files: [fileGif],
-                        title: `Tombola del Medi - Numero ${lastNumber}`,
+                        title: `La Smorfia del Medi - Numero ${lastNumber}`,
                         text: testoCondivisione
                     });
                     socialShareFeedback.textContent = `GIF condivisa su ${piattaforma}!`;
@@ -1464,7 +1466,7 @@
                     const urlDownload = URL.createObjectURL(gifBlob);
                     const a = document.createElement('a');
                     a.href = urlDownload;
-                    a.download = `tombola-medi-${lastNumber}.gif`;
+                    a.download = `smorfia-del-medi-${lastNumber}.gif`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);

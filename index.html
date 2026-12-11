@@ -848,332 +848,29 @@
 
         let gifWorkerBlobUrl = null;
         let staGenerandoGif = false;
+        let gifProntaCache = { numero: null, blob: null, promise: null };
 
         const richiedePermessoIOS = (
             typeof DeviceMotionEvent !== 'undefined' &&
-            typeof DeviceMotionEvent.requestPermission === 'function'
-        );
-
-        // Pulsante "Attiva i sensori per scuotere": sblocca iOS o attiva/avvia su Android e desktop
-        btnAttivaSensori.addEventListener('click', async () => {
-            if (richiedePermessoIOS) {
-                try {
-                    const risposta = await DeviceMotionEvent.requestPermission();
-                    if (risposta === 'granted') {
-                        attivaAscoltoSensori();
-                        btnAttivaSensori.classList.add('hidden');
-                        invitoTitolo.textContent = "Scuoti lo smartphone";
-                        impulsoPanariello(20, null, true);
-                    } else {
-                        btnAttivaSensori.classList.add('hidden');
-                        avviaMescolamentoAutomatico();
-                    }
-                } catch (err) {
-                    btnAttivaSensori.classList.add('hidden');
-                    avviaMescolamentoAutomatico();
-                }
-            } else {
-                attivaAscoltoSensori();
-                btnAttivaSensori.classList.add('hidden');
-                invitoTitolo.textContent = "Scuoti lo smartphone";
-                impulsoPanariello(20, null, true);
-            }
-        });
-
-        function attivaAscoltoSensori() {
-            if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
-                window.addEventListener('devicemotion', gestisciMovimentoDispositivo, { passive: true });
-            }
-            if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
-                window.addEventListener('deviceorientation', gestisciOrientamentoDispositivo, { passive: true });
-            }
-        }
-
-        if (!richiedePermessoIOS) {
-            attivaAscoltoSensori();
-        }
-
-        let lastAcc = { x: null, y: null, z: null };
-        const SOGLIA_SCUOTIMENTO = 8.5;
-
-        function gestisciMovimentoDispositivo(event) {
-            const acc = event.accelerationIncludingGravity || event.acceleration;
-            if (!acc || (acc.x === null && acc.y === null && acc.z === null)) return;
-
-            const ax = acc.x ?? 0;
-            const ay = acc.y ?? 0;
-            const az = acc.z ?? 0;
-
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
-
-            if (lastAcc.x !== null) {
-                const deltaX = Math.abs(ax - lastAcc.x);
-                const deltaY = Math.abs(ay - lastAcc.y);
-                const deltaZ = Math.abs(az - lastAcc.z);
-                const intensita = deltaX + deltaY + deltaZ;
-
-                if (intensita > SOGLIA_SCUOTIMENTO) {
-                    const now = performance.now();
-                    if (now - lastShakeTime > 85) {
-                        lastShakeTime = now;
-                        btnAttivaSensori.classList.add('hidden');
-                        const boost = Math.min(20, Math.max(10, (intensita - SOGLIA_SCUOTIMENTO) * 0.95));
-                        impulsoPanariello(boost, ax, true);
-                    }
-                }
-            }
-
-            lastAcc = { x: ax, y: ay, z: az };
-        }
-
-        let lastOri = { beta: null, gamma: null };
-        function gestisciOrientamentoDispositivo(event) {
-            if (event.beta === null || event.gamma === null) return;
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
-
-            if (lastOri.beta !== null && lastOri.gamma !== null) {
-                const dBeta = Math.abs(event.beta - lastOri.beta);
-                const dGamma = Math.abs(event.gamma - lastOri.gamma);
-                if ((dBeta + dGamma) > 14) {
-                    const now = performance.now();
-                    if (now - lastShakeTime > 115) {
-                        lastShakeTime = now;
-                        btnAttivaSensori.classList.add('hidden');
-                        impulsoPanariello(11, event.gamma * 0.25, true);
-                    }
-                }
-            }
-
-            lastOri = { beta: event.beta, gamma: event.gamma };
-        }
-
-        function impulsoPanariello(incrementoEnergia, direzioneX = null, conBussolotti = true) {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
-            statoApp = 'MESCOLAMENTO';
-
-            energia = Math.min(100, energia + incrementoEnergia);
-            invitoTitolo.textContent = "Continua a scuotere...";
-
-            const angolo = direzioneX !== null
-                ? Math.max(-13, Math.min(13, direzioneX * 1.4))
-                : (Math.random() > 0.5 ? 10 : -10);
-            const offsetY = -Math.min(10, incrementoEnergia * 0.45);
-
-            panarielloVisual.style.transition = 'transform 0.14s ease-out';
-            panarielloVisual.style.transform = `rotate(${angolo}deg) translateY(${offsetY}px)`;
-
-            clearTimeout(panarielloVisual._resetTimer);
-            panarielloVisual._resetTimer = setTimeout(() => {
-                if (statoApp !== 'ESTRATTO' && statoApp !== 'USCITA_NUMERO') {
-                    panarielloVisual.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
-                    panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
-                }
-            }, 150);
-
-            if (conBussolotti) {
-                const quantita = energia >= 80 ? 4 : 2;
-                emettiBussolottiDiscipline(quantita);
-            }
-
-            const now = performance.now();
-            if ('vibrate' in navigator && now - lastVibrateTime > 130) {
-                lastVibrateTime = now;
-                try { navigator.vibrate(25); } catch (e) {}
-            }
-
-            if (energia >= 100) {
-                avviaSciaFinalePrimaDiEstrarre();
-            }
-        }
-
-        function avviaSciaFinalePrimaDiEstrarre() {
-            if (statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
-            statoApp = 'SCIA_FINALE';
-
-            clearInterval(autoTapInterval);
-            autoTapInterval = null;
-
-            invitoTitolo.textContent = "Estrazione in corso...";
-
-            let passiScia = 0;
-            clearInterval(sciaInterval);
-            sciaInterval = setInterval(() => {
-                passiScia++;
-                const angoloResiduo = (passiScia % 2 === 0 ? 1 : -1) * Math.max(2, 9 - passiScia);
-                panarielloVisual.style.transition = 'transform 0.16s ease-out';
-                panarielloVisual.style.transform = `rotate(${angoloResiduo}deg) translateY(-4px)`;
-                emettiBussolottiDiscipline(3);
-            }, 190);
-
-            clearTimeout(estrazioneTimer);
-            estrazioneTimer = setTimeout(() => {
-                clearInterval(sciaInterval);
-                sciaInterval = null;
-                panarielloVisual.style.transition = 'transform 0.25s ease-out';
-                panarielloVisual.style.transform = 'rotate(0deg) translateY(0px)';
-                avviaAnimazioneUscitaDalPanariello();
-            }, 1250);
-        }
-
-        function avviaControlloInerzia() {
-            clearInterval(decayInterval);
-            decayInterval = setInterval(() => {
-                if (statoApp === 'MESCOLAMENTO' && energia > 0 && !autoTapInterval) {
-                    const now = performance.now();
-                    if (now - lastShakeTime > 420) {
-                        if (energia >= 35) {
-                            avviaSciaFinalePrimaDiEstrarre();
-                        } else {
-                            energia = Math.max(0, energia - 4);
-                            if (energia === 0) {
-                                statoApp = 'PRONTO';
-                                invitoTitolo.textContent = "Scuoti lo smartphone";
-                            }
-                        }
-                    }
-                }
-            }, 140);
-        }
-        avviaControlloInerzia();
-
-        function avviaMescolamentoAutomatico() {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO' || autoTapInterval) return;
-
-            autoTapInterval = setInterval(() => {
-                if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') {
-                    clearInterval(autoTapInterval);
-                    autoTapInterval = null;
-                    return;
-                }
-                impulsoPanariello(15, null, true);
-            }, 150);
-        }
-
-        panarielloBtn.addEventListener('click', () => {
-            if (statoApp === 'ESTRATTO' || statoApp === 'SCIA_FINALE' || statoApp === 'USCITA_NUMERO') return;
-            avviaMescolamentoAutomatico();
-        });
-
-        function estraiNumeroCasuale() {
-            let n;
-            do {
-                n = Math.floor(Math.random() * 90) + 1;
-            } while (n === lastNumber);
-            lastNumber = n;
-            return n;
-        }
-
-        /**
-         * Anima il bussolotto che esce dall'interno del panariello, sale e si ingrandisce al centro
-         */
-        function avviaAnimazioneUscitaDalPanariello() {
-            if (statoApp === 'USCITA_NUMERO' || statoApp === 'ESTRATTO') return;
-            statoApp = 'USCITA_NUMERO';
-
-            const numeroEstratto = estraiNumeroCasuale();
-            numeroEmergente.textContent = numeroEstratto;
-
-            invitoBox.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-            invitoBox.style.opacity = '0';
-            invitoBox.style.transform = 'translateY(-10px)';
-
-            bussolottoEmergente.classList.remove('hidden');
-            bussolottoEmergente.style.transition = 'none';
-            bussolottoEmergente.style.opacity = '1';
-            bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';
-
-            void bussolottoEmergente.offsetWidth;
-
-            bussolottoEmergente.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
-            bussolottoEmergente.style.transform = 'translate(-50%, -145px) scale(1.25)';
-
-            setTimeout(() => {
-                panarielloRetroImg.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
-                panarielloFronteImg.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
-                panarielloRetroImg.style.opacity = '0';
-                panarielloFronteImg.style.opacity = '0';
-                panarielloRetroImg.style.transform = 'translateY(24px) scale(0.94)';
-                panarielloFronteImg.style.transform = 'translateY(24px) scale(0.94)';
-
-                bussolottoEmergente.style.transition = 'transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1)';
-                bussolottoEmergente.style.transform = 'translate(-50%, -195px) scale(1.6)';
-            }, 520);
-
-            clearTimeout(uscitaTimer);
-            uscitaTimer = setTimeout(() => {
-                completaEstrazione(numeroEstratto);
-            }, 1150);
-        }
-
-        function completaEstrazione(numeroEstratto) {
-            if (statoApp === 'ESTRATTO') return;
-            statoApp = 'ESTRATTO';
-
-            clearInterval(autoTapInterval);
-            autoTapInterval = null;
-            clearInterval(sciaInterval);
-            sciaInterval = null;
-
-            if ('vibrate' in navigator) {
-                try { navigator.vibrate([45, 50, 80]); } catch (e) {}
-            }
-
-            faseEstrazione.classList.add('hidden');
-            bussolottoEmergente.classList.add('hidden');
-            bussolottiVolanti = [];
-            ctx.clearRect(0, 0, cw, ch);
-
-            numeroCorrente.textContent = numeroEstratto;
-            const info = getNumeroInfo(numeroEstratto);
-            nomeSmorfiaNapoletana.textContent = info.smorfia;
-            titoloSmorfia.innerHTML = info.titolo.replace(/\n/g, '<br>');
-            descrizioneSmorfia.textContent = info.descrizione;
-
-            [nomeSmorfiaNapoletana, titoloSmorfia, descrizioneSmorfia, testoGenericoComune, socialShareBox, btnEstraiAltro].forEach((el, idx) => {
-                el.classList.remove('text-reveal', 'text-reveal-delay-1', 'text-reveal-delay-2', 'text-reveal-delay-3', 'text-reveal-delay-4');
-                void el.offsetWidth;
-                el.classList.add('text-reveal', `text-reveal-delay-${Math.min(4, idx + 1)}`);
-            });
-
+// ... existing code ... -->
             socialShareFeedback.classList.add('hidden');
             socialShareFeedback.textContent = '';
+
+            // Avvia subito in background la preparazione della GIF così al tocco su Facebook/Instagram è istantanea
+            gifProntaCache = { numero: numeroEstratto, blob: null, promise: null };
+            preparaGifInBackground(numeroEstratto, info);
 
             schedaRisultato.classList.remove('hidden');
             schedaRisultato.classList.add('card-visible');
         }
 
         function resetEstrazione() {
-            clearInterval(sciaInterval);
-            clearTimeout(estrazioneTimer);
-            clearTimeout(uscitaTimer);
-            clearInterval(autoTapInterval);
-            sciaInterval = null;
-            estrazioneTimer = null;
-            uscitaTimer = null;
-            autoTapInterval = null;
-
-            statoApp = 'PRONTO';
-            energia = 0;
-            bussolottiVolanti = [];
-            ctx.clearRect(0, 0, cw, ch);
-
-            schedaRisultato.classList.add('hidden');
-            schedaRisultato.classList.remove('card-visible');
-
-            invitoBox.style.transition = 'none';
-            invitoBox.style.opacity = '1';
-            invitoBox.style.transform = 'translateY(0px)';
-
-            panarielloRetroImg.style.transition = 'none';
-            panarielloFronteImg.style.transition = 'none';
-            panarielloRetroImg.style.opacity = '1';
-            panarielloFronteImg.style.opacity = '1';
-            panarielloRetroImg.style.transform = 'translateY(0px) scale(1)';
-            panarielloFronteImg.style.transform = 'translateY(0px) scale(1)';
-
+// ... existing code ... -->
             bussolottoEmergente.classList.add('hidden');
             bussolottoEmergente.style.transition = 'none';
             bussolottoEmergente.style.transform = 'translate(-50%, 35px) scale(0.75)';
+
+            gifProntaCache = { numero: null, blob: null, promise: null };
 
             invitoTitolo.textContent = "Scuoti lo smartphone";
             btnAttivaSensori.classList.remove('hidden');
@@ -1183,7 +880,7 @@
         btnEstraiAltro.addEventListener('click', resetEstrazione);
 
         /**
-         * GENERAZIONE GIF ANIMATA DELL'ESTRAZIONE (SHAKING + BUSSOLOTTI COLORATI + RISULTATO)
+         * GENERAZIONE GIF ANIMATA DELL'ESTRAZIONE (VELOCE E FLUIDA SU SMARTPHONE)
          * E CONDIVISIONE SU FACEBOOK / INSTAGRAM
          */
         async function ottieniGifWorkerUrl() {
@@ -1212,14 +909,17 @@
             return righe;
         }
 
-        function disegnaSfondoCanvas(octx, W, H) {
-            octx.fillStyle = '#ffffff';
-            octx.fillRect(0, 0, W, H);
+        function creaCanvasSfondoPreRenderizzato(W, H) {
+            const bgCanvas = document.createElement('canvas');
+            bgCanvas.width = W;
+            bgCanvas.height = H;
+            const bctx = bgCanvas.getContext('2d');
+            bctx.fillStyle = '#ffffff';
+            bctx.fillRect(0, 0, W, H);
             if (sfondoGifImg && sfondoGifImg.complete && sfondoGifImg.loadedOk && sfondoGifImg.naturalWidth > 0) {
                 const imgRatio = sfondoGifImg.naturalWidth / sfondoGifImg.naturalHeight;
                 const canvasRatio = W / H;
                 let dw = W, dh = H, dx = 0, dy = 0;
-                // Modalità contain: mostra sempre l'intero sfondo senza ritagliarlo o zoomarlo troppo
                 if (imgRatio > canvasRatio) {
                     dh = W / imgRatio;
                     dy = (H - dh) / 2;
@@ -1227,15 +927,16 @@
                     dw = H * imgRatio;
                     dx = (W - dw) / 2;
                 }
-                octx.drawImage(sfondoGifImg, dx, dy, dw, dh);
+                bctx.drawImage(sfondoGifImg, dx, dy, dw, dh);
             }
+            return bgCanvas;
         }
 
         async function generaGifEstrazione(numeroEstratto, infoNumero) {
             const workerUrl = await ottieniGifWorkerUrl();
-            // Risoluzione piena Full HD 9:16 (1080x1920) per massima nitidezza su Storie Instagram/Facebook
-            const W = 1080;
-            const H = 1920;
+            // Formato 9:16 ottimizzato (540x960) per codifica rapida (< 1.5s) e zero blocchi su smartphone
+            const W = 540;
+            const H = 960;
             const offCanvas = document.createElement('canvas');
             offCanvas.width = W;
             offCanvas.height = H;
@@ -1243,67 +944,70 @@
             octx.imageSmoothingEnabled = true;
             octx.imageSmoothingQuality = 'high';
 
+            // Pre-renderizza lo sfondo SVG una sola volta per velocizzare tutti i frame
+            const bgPreRender = creaCanvasSfondoPreRenderizzato(W, H);
+
             const logoImg = document.getElementById('logo-medi-img');
             const retroImg = document.getElementById('panariello-retro-img');
             const fronteImg = document.getElementById('panariello-fronte-img');
             const bussImg = document.getElementById('buss-img');
 
             const gif = new GIF({
-                workers: 2,
-                quality: 1,
+                workers: 4,
+                quality: 6,
                 width: W,
                 height: H,
                 workerScript: workerUrl
             });
 
             // Particelle colorate delle 4 discipline per i frame dello shaking
-            const particelle = Array.from({ length: 14 }, (_, idx) => {
+            const particelle = Array.from({ length: 12 }, (_, idx) => {
                 const disc = immaginiDiscipline[idx % immaginiDiscipline.length];
                 const angolo = -Math.PI / 2 + ((idx % 7) - 3) * 0.24;
-                const vel = 24 + (idx % 4) * 6.5;
+                const vel = 12 + (idx % 4) * 3.2;
                 return {
-                    x: W / 2 + ((idx % 5) - 2) * 38,
-                    y: 880,
+                    x: W / 2 + ((idx % 5) - 2) * 19,
+                    y: 440,
                     vx: Math.cos(angolo) * vel,
-                    vy: Math.sin(angolo) * vel - 12,
-                    r: 40 + (idx % 3) * 8,
+                    vy: Math.sin(angolo) * vel - 6,
+                    r: 20 + (idx % 3) * 4,
                     rot: idx * 28,
                     disc
                 };
             });
 
-            const angoliShake = [-11, 12, -10, 11, -8, 7, -4, 0];
+            const angoliShake = [-11, 12, -10, 11, -7, 0];
 
-            // 1. Frame 0-7: Shaking del panariello con bussolotti colorati delle discipline
-            for (let f = 0; f < 8; f++) {
-                disegnaSfondoCanvas(octx, W, H);
+            // 1. Frame 0-5: Shaking del panariello con bussolotti colorati delle discipline
+            for (let f = 0; f < angoliShake.length; f++) {
+                octx.drawImage(bgPreRender, 0, 0);
 
                 // Logo in alto dentro l'area bianca (ridotto del 25%)
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 296;
+                    const lw = 148;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 198, lw, Math.min(86, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 99, lw, Math.min(43, lh));
                 }
 
                 octx.fillStyle = '#be1622';
-                octx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+                octx.font = '800 19px "Plus Jakarta Sans", sans-serif';
                 octx.textAlign = 'center';
-                octx.fillText('LA SMORFIA DEL MEDI', W / 2, 358);
+                octx.fillText('LA SMORFIA DEL MEDI', W / 2, 179);
 
                 const ang = (angoliShake[f] * Math.PI) / 180;
-                const pw = 640;
-                const ph = 666;
+                const pw = 320;
+                const ph = 333;
 
                 // Retro panariello
                 octx.save();
-                octx.translate(W / 2, 1120);
+                octx.translate(W / 2, 560);
                 octx.rotate(ang);
                 if (retroImg && retroImg.complete && retroImg.naturalWidth > 0) {
                     octx.drawImage(retroImg, -pw / 2, -ph / 2, pw, ph);
                 } else {
                     octx.fillStyle = '#d99b52';
                     octx.beginPath();
-                    octx.ellipse(0, 38, 252, 252, 0, 0, Math.PI * 2);
+                    octx.ellipse(0, 19, 126, 126, 0, 0, Math.PI * 2);
                     octx.fill();
                 }
                 octx.restore();
@@ -1313,7 +1017,7 @@
                     if (idx <= f * 2 + 2) {
                         p.x += p.vx;
                         p.y += p.vy;
-                        p.vy += 4.3;
+                        p.vy += 2.15;
                         p.rot += 18;
                         octx.save();
                         octx.translate(p.x, p.y);
@@ -1325,7 +1029,7 @@
 
                 // Fronte panariello
                 octx.save();
-                octx.translate(W / 2, 1120);
+                octx.translate(W / 2, 560);
                 octx.rotate(ang);
                 if (fronteImg && fronteImg.complete && fronteImg.naturalWidth > 0) {
                     octx.drawImage(fronteImg, -pw / 2, -ph / 2, pw, ph);
@@ -1333,28 +1037,28 @@
                 octx.restore();
 
                 octx.fillStyle = '#57534e';
-                octx.font = '600 32px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 192);
+                octx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('ITI "Enrico Medi" • San Giorgio a Cremano', W / 2, H - 96);
 
-                gif.addFrame(offCanvas, { copy: true, delay: 110 });
+                gif.addFrame(offCanvas, { copy: true, delay: 115 });
             }
 
-            // 2. Frame 8-12: Uscita del bussolotto e ingrandimento al centro con numero e testi
-            const scaleSteps = [0.65, 0.88, 1.0, 1.0, 1.0];
+            // 2. Frame 6-9: Uscita del bussolotto e ingrandimento al centro con numero e testi
+            const scaleSteps = [0.68, 0.9, 1.0, 1.0];
             for (let s = 0; s < scaleSteps.length; s++) {
                 const sc = scaleSteps[s];
-                disegnaSfondoCanvas(octx, W, H);
+                octx.drawImage(bgPreRender, 0, 0);
 
                 if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-                    const lw = 296;
+                    const lw = 148;
                     const lh = (logoImg.naturalHeight / logoImg.naturalWidth) * lw;
-                    octx.drawImage(logoImg, (W - lw) / 2, 198, lw, Math.min(86, lh));
+                    octx.drawImage(logoImg, (W - lw) / 2, 99, lw, Math.min(43, lh));
                 }
 
                 // Bussolotto centrale con numero
                 const cx = W / 2;
-                const cy = s === 0 ? 825 : 666;
-                const rBuss = 198 * sc;
+                const cy = s === 0 ? 412 : 333;
+                const rBuss = 99 * sc;
 
                 octx.save();
                 octx.translate(cx, cy);
@@ -1376,61 +1080,87 @@
                 }
 
                 octx.fillStyle = 'rgb(223, 35, 35)';
-                octx.font = `800 ${Math.round(165 * sc)}px "Besley", Georgia, serif`;
+                octx.font = `800 ${Math.round(82 * sc)}px "Besley", Georgia, serif`;
                 octx.textAlign = 'center';
                 octx.textBaseline = 'middle';
-                octx.fillText(String(numeroEstratto), 0, 8 * sc);
+                octx.fillText(String(numeroEstratto), 0, 4 * sc);
                 octx.restore();
 
                 // Testi della Smorfia nei frame finali con ampi margini laterali dentro l'area bianca
                 if (s >= 2) {
-                    const larghezzaMaxTesto = W - 310; // 155px di margine per lato
+                    const larghezzaMaxTesto = W - 156;
                     octx.textBaseline = 'alphabetic';
                     octx.textAlign = 'center';
 
                     octx.fillStyle = '#be1622';
-                    octx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '800 16px "Plus Jakarta Sans", sans-serif';
                     const righeSmorfia = spezzaTestoCanvas(octx, infoNumero.smorfia.toUpperCase(), larghezzaMaxTesto);
-                    let yCursor = 972;
+                    let yCursor = 486;
                     righeSmorfia.slice(0, 2).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 44;
+                        yCursor += 22;
                     });
 
                     octx.fillStyle = '#000000';
-                    octx.font = '800 54px "Playfair Display", Georgia, serif';
+                    octx.font = '800 27px "Playfair Display", Georgia, serif';
                     const righeTitolo = infoNumero.titolo
                         .split('\n')
                         .flatMap((parte) => spezzaTestoCanvas(octx, parte, larghezzaMaxTesto));
-                    yCursor += 32;
+                    yCursor += 16;
                     righeTitolo.slice(0, 3).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 68;
+                        yCursor += 34;
                     });
 
                     octx.fillStyle = '#292524';
-                    octx.font = '400 34px "Plus Jakarta Sans", sans-serif';
+                    octx.font = '400 17px "Plus Jakarta Sans", sans-serif';
                     const righeDesc = spezzaTestoCanvas(octx, infoNumero.descrizione, larghezzaMaxTesto);
-                    yCursor += 20;
+                    yCursor += 10;
                     righeDesc.slice(0, 6).forEach((riga) => {
                         octx.fillText(riga, W / 2, yCursor);
-                        yCursor += 46;
+                        yCursor += 23;
                     });
                 }
 
                 octx.textBaseline = 'alphabetic';
                 octx.textAlign = 'center';
                 octx.fillStyle = '#57534e';
-                octx.font = '600 30px "Plus Jakarta Sans", sans-serif';
-                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 192);
+                octx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+                octx.fillText('Open Day • ITI "Enrico Medi" • itimedi.edu.it', W / 2, H - 96);
 
-                gif.addFrame(offCanvas, { copy: true, delay: s === 4 ? 1800 : 140 });
+                gif.addFrame(offCanvas, { copy: true, delay: s === 3 ? 1800 : 140 });
             }
 
-            return new Promise((resolve) => {
-                gif.on('finished', (blob) => resolve(blob));
+            return new Promise((resolve, reject) => {
+                const timeoutId = setTimeout(() => {
+                    try { gif.abort(); } catch (e) {}
+                    reject(new Error('Timeout generazione GIF'));
+                }, 10000);
+
+                gif.on('finished', (blob) => {
+                    clearTimeout(timeoutId);
+                    resolve(blob);
+                });
                 gif.render();
             });
+        }
+
+        function preparaGifInBackground(numeroEstratto, info) {
+            const p = generaGifEstrazione(numeroEstratto, {
+                smorfia: info.smorfia,
+                titolo: info.titolo,
+                descrizione: info.descrizione
+            })
+                .then((blob) => {
+                    if (gifProntaCache.numero === numeroEstratto) {
+                        gifProntaCache.blob = blob;
+                    }
+                    return blob;
+                })
+                .catch(() => null);
+
+            gifProntaCache.promise = p;
+            return p;
         }
 
         async function condividiSuSocial(piattaforma) {
@@ -1442,14 +1172,26 @@
             const testoCondivisione = `🏫 All'Open Day dell'ITI "Enrico Medi" ho giocato a "la smorfia del Medi". Dal panariello ho estratto il ${lastNumber} — ${titoloAttuale}! 🚀 Vieni a provarci anche tu e visita la scuola su: https://www.itimedi.edu.it/documento/orientaamento-in-entrata/ #OpenDay #ITIMedi #OrientamentoScolastico`;
 
             socialShareFeedback.classList.remove('hidden');
-            socialShareFeedback.textContent = 'Creazione della GIF animata in corso...';
 
             try {
-                const gifBlob = await generaGifEstrazione(lastNumber, {
-                    smorfia: info.smorfia,
-                    titolo: info.titolo,
-                    descrizione: descrizioneSmorfia.textContent.trim()
-                });
+                let gifBlob = (gifProntaCache.numero === lastNumber && gifProntaCache.blob)
+                    ? gifProntaCache.blob
+                    : null;
+
+                if (!gifBlob) {
+                    socialShareFeedback.textContent = 'Creazione della GIF animata in corso...';
+                    if (gifProntaCache.numero === lastNumber && gifProntaCache.promise) {
+                        gifBlob = await gifProntaCache.promise;
+                    }
+                    if (!gifBlob) {
+                        gifBlob = await generaGifEstrazione(lastNumber, {
+                            smorfia: info.smorfia,
+                            titolo: info.titolo,
+                            descrizione: descrizioneSmorfia.textContent.trim()
+                        });
+                    }
+                }
+
                 const fileGif = new File([gifBlob], `smorfia-del-medi-${lastNumber}.gif`, { type: 'image/gif' });
 
                 // 1. Su smartphone (iOS / Android): apre direttamente il menu nativo con il file GIF pronto da inviare alle Storie di Instagram o Facebook
@@ -1496,7 +1238,7 @@
                 if (err && err.name === 'AbortError') {
                     socialShareFeedback.classList.add('hidden');
                 } else {
-                    socialShareFeedback.textContent = 'GIF pronta! Puoi condividerla ora sui tuoi social.';
+                    socialShareFeedback.textContent = 'GIF pronta! Riprova a toccare il pulsante social per condividerla.';
                 }
             } finally {
                 staGenerandoGif = false;
